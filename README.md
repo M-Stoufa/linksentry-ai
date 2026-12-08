@@ -1,46 +1,102 @@
 # LinkSentry AI
 
-University project: a web application that estimates whether a URL string resembles known phishing URLs, using our own trained classifier, and explains the result with a generative-AI component.
+[![CI](https://github.com/M-Stoufa/linksentry-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/M-Stoufa/linksentry-ai/actions/workflows/ci.yml)
 
-**Status:** Phase 8 is complete. The HP app and local daily SQLite backups are deployed and verified; production uses `LLM_PROVIDER=none`. The owner now wants a simple browser URL for others, without Tailscale client setup or off-site encrypted backups. The no-domain demo option is a Cloudflare Quick Tunnel with email OTP allowlisting; it is not configured, and its random URL rotates when the process stops or the HP reboots. Keep unrestricted public access disabled because the UI exposes shared history. The next step is the sanitized public GitHub release. See `docs/04-progress-report.md`, `docs/06-runbook.md` §12.8, and `docs/11-public-release-checklist.md`.
+**A local-first phishing URL detector with a machine-learning classifier, a web dashboard, SQLite history, and LLM-assisted explanations.**
+
+LinkSentry AI estimates whether a URL string resembles known phishing URLs. It analyzes the URL text only: it never opens, fetches, resolves, or executes the submitted link. The classifier is the decision source. An optional LLM explains the result in plain language and never changes the prediction, score, or risk band.
+
+<p align="center">
+  <img src="docs/screenshots/01-home.png" alt="LinkSentry AI home page: analyze a URL" width="900">
+</p>
 
 ## What it does
 
-1. Accept one URL as text and extract lexical features only (never fetch it).
-2. Classify it with a model trained by this project on dataset v5 (URL-only records; UCI is audited for mapping, not used as the training source).
-3. Map the score to a cautious band (Likely legitimate / Suspicious / Likely phishing).
-4. Ask an LLM to explain the structured result using features only — never the full URL.
-5. Persist scans, predictions, explanations, and model metadata in SQLite.
-6. Show history, dashboard, model-performance, and methodology pages.
+1. Accepts one URL as text.
+2. Extracts lexical features — no network requests.
+3. Classifies the URL with a model trained by this project.
+4. Maps the score to a cautious band: **Likely legitimate**, **Suspicious**, or **Likely phishing**.
+5. Optionally asks an LLM to explain the structured result using features only — never the full URL, path, or query.
+6. Stores scans, predictions, explanations, and model metadata in local SQLite.
+7. Shows history, dashboard, model-performance, and methodology pages.
 
-The classifier is the decision source. The LLM explains; it never overrides. Dataset scores are not real-world performance.
+## Features
 
-## Stack
+- **URL-only analysis** — the destination is never opened or fetched.
+- **Machine-learning classifier** — Logistic Regression or Random Forest artifacts produced by the project pipeline.
+- **Cautious display bands** — a narrow "Suspicious" transition window around the binary threshold.
+- **LLM explanations with a privacy boundary** — structured features, verdict, score, band, model version, and at most the registrable domain.
+- **Redacted history** — query values are stored as `REDACTED`; keys are preserved.
+- **Local-first** — binds to `127.0.0.1` by default and uses a local SQLite database.
+- **FastAPI + Jinja2 UI** — server-rendered pages with no frontend build step.
+- **Tested** — unit, integration, and security tests; hashed development and production lockfiles.
 
-Python 3.13.5 · FastAPI + Jinja2 · scikit-learn · pandas/NumPy · SQLite + aiosqlite · google-genai · pytest · uvicorn + systemd + Nginx on the HP.
+## Screenshots
 
-## Setup (MSI / WSL2)
+| Analysis result | Dashboard |
+|:---:|:---:|
+| <img src="docs/screenshots/07-result-phishing.png" alt="Phishing analysis result with model score and mock AI explanation" width="440"> | <img src="docs/screenshots/04-dashboard.png" alt="Dashboard with model status, recent activity, and system status" width="440"> |
+
+| History | Mobile layout |
+|:---:|:---:|
+| <img src="docs/screenshots/03-history.png" alt="Prediction history with redacted URLs" width="440"> | <img src="docs/screenshots/mobile/01-home.png" alt="LinkSentry AI on a mobile viewport" width="180"> |
+
+The screenshots use synthetic example URLs and a mock LLM provider. They are UI captures, not evidence of real-world accuracy.
+
+## Quick start
+
+### Requirements
+
+- Python **3.13.5** (the project targets CPython 3.13)
+- [uv](https://docs.astral.sh/uv/) for environment and dependency management
+- A compatible model artifact, or a labelled CSV dataset you are licensed to use
+
+### 1. Clone and install
 
 ```bash
-~/.local/bin/uv venv --seed --python 3.13.5 .venv
-.venv/bin/pip install --require-hashes --no-deps --no-build-isolation -r build-requirements.txt
-.venv/bin/pip install --require-hashes --no-deps -r requirements.lock
-.venv/bin/pip install --no-deps --no-build-isolation -e .
-.venv/bin/pip check
-.venv/bin/pytest -q
+git clone https://github.com/M-Stoufa/linksentry-ai.git
+cd linksentry-ai
+
+uv venv --python 3.13.5 .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+uv pip install -e ".[dev]"
 ```
 
-### Model and dataset needed to run
+<details>
+<summary>Reproducible install from the hashed lockfiles</summary>
 
-The model artifact and raw URL datasets are intentionally excluded from Git. A
-fresh clone therefore needs a compatible model before the web app can start.
-The reported v6 metrics describe the project's v5 training dataset; they do not
-apply to a model retrained on different data.
+```bash
+uv pip install --require-hashes --no-deps -r build-requirements.txt
+uv pip install --require-hashes --no-deps -r requirements.lock
+uv pip install --no-deps --no-build-isolation -e .
+```
 
-To train a local model from a dataset you are licensed to use, provide a CSV
-with `URL` and `label` columns. Labels must follow the audited UCI convention:
-`1 = legitimate`, `0 = phishing`. The trainer converts this to the project's
-internal mapping and writes the selected artifact under `models/`:
+</details>
+
+### 2. Configure
+
+```bash
+cp .env.example .env             # Windows PowerShell: Copy-Item .env.example .env
+```
+
+Open `.env` and set your own values. Do not commit `.env`.
+
+- `MODEL_PATH` — path to a compatible model artifact.
+- `DATABASE_PATH` — local SQLite file (default `models/predictions.db`).
+- `API_KEY` — optional in development; production requires at least 24 characters.
+- `LLM_PROVIDER` — `none` (default), `mock`, or `gemini`.
+- `GEMINI_API_KEY` — only when `LLM_PROVIDER=gemini`; keep it in `.env` and never commit it.
+
+### 3. Train or supply a model
+
+The trained model artifact and raw datasets are **not** included in this repository. The default `models/model.joblib` will not exist in a fresh clone.
+
+To train a model from a dataset you are licensed to use, provide a CSV with `URL` and `label` columns. Use the audited source mapping:
+
+- `1 = legitimate`
+- `0 = phishing`
+
+The trainer converts this to the project's internal convention (`1 = phishing`). Do not use the internal convention in the CSV.
 
 ```bash
 mkdir -p data/raw models
@@ -49,77 +105,121 @@ mkdir -p data/raw models
   --model models/local-model.json
 ```
 
-Use the artifact path printed by the training command when starting the app:
+The trainer may choose JSON Logistic Regression or joblib Random Forest and adjust the output suffix. Set `MODEL_PATH` to the exact path it prints. The resulting artifact is local and git-ignored.
 
-```bash
-MODEL_PATH=models/local-model.json make serve
-```
+If you already have a compatible artifact, put it under `models/` and point `MODEL_PATH` at it. Do not commit it.
 
-The trainer may choose JSON Logistic Regression or joblib Random Forest and
-adjust the output suffix accordingly; set `MODEL_PATH` to the exact path it
-prints. The audited UCI PhiUSIIL CSV is documented in `docs/01-data-audit.md`,
-but UCI was not the source of the reported v6 training results. Reproducing
-those exact results requires the original authorized v5 training snapshot and
-pipeline inputs, which are not distributed in this repository.
-
-Run the service (the app is created by a uvicorn factory, so no model is loaded at
-import time):
+### 4. Run
 
 ```bash
 make serve
 # or
-.venv/bin/python -m uvicorn --factory phishing_url_detector.api:create_app --host 127.0.0.1 --port 8000
+.venv/bin/python -m uvicorn --factory phishing_url_detector.api:create_app \
+  --host 127.0.0.1 --port 8000
 ```
 
-Dependencies are pinned in `requirements.lock` (versions + hashes). Regenerate only
-with a documented reason, keeping the pins in `configs/constraints.txt` so the
-trained artifact's scikit-learn version does not drift:
+Open <http://127.0.0.1:8000>.
+
+The app is created by a uvicorn factory, so no model is loaded at import time. A missing or incompatible model leaves predictions unavailable while the UI and health endpoints can still report status.
+
+### 5. Test
 
 ```bash
-~/.local/bin/uv pip compile pyproject.toml --extra dev --python-version 3.13 \
-  --generate-hashes -c configs/constraints.txt -o requirements.lock
+.venv/bin/pytest -q
+.venv/bin/ruff check .
+.venv/bin/ruff format --check .
+.venv/bin/mypy src
+.venv/bin/bandit -q -r src
 ```
+
+CI runs the same suite with the hashed lockfiles.
+
+## How it works
+
+```text
+URL string
+   │
+   ▼
+lexical feature extraction  (no network I/O)
+   │
+   ▼
+ML classifier  →  score  →  cautious band
+   │
+   ├── SQLite history (redacted URL)
+   │
+   └── optional LLM explanation
+         (structured features only; never the full URL)
+```
+
+The classifier is the decision source. The LLM is an explanation layer: it receives the verdict, score, band, model version, extracted features, and at most the registrable domain. It never receives the full URL, path, or query, and it cannot override the prediction.
 
 ## Configuration
 
-Settings are read from environment variables or `.env` (git-ignored). Start from
-`.env.example`. Important values:
-
 | Variable | Default | Notes |
 |---|---|---|
-| `MODEL_PATH` | `models/model.joblib` | RF v6 artifact (zlib-3 compressed); v5 is `models/model_v5.joblib` |
-| `DATABASE_PATH` | `models/predictions.db` | Local SQLite file |
-| `API_KEY` | empty | Required to be at least 24 characters when `APP_ENV=production` |
+| `MODEL_PATH` | `models/model.joblib` | Compatible artifact produced by the training command |
+| `DATABASE_PATH` | `models/predictions.db` | Local SQLite database; git-ignored |
+| `API_KEY` | empty | Optional in development; at least 24 characters in production |
 | `LLM_PROVIDER` | `none` | `none`, `mock`, or `gemini` |
 | `GEMINI_API_KEY` | empty | Server-side only; never commit |
-| `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Confirm the current free-tier model in AI Studio |
+| `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Confirm the current model in Google AI Studio |
 | `LLM_TIMEOUT_SECONDS` | `10` | Per-request explanation timeout |
 | `LLM_MAX_CONCURRENT` | `2` | Concurrent explanation bound |
+| `MAX_BATCH_SIZE` | `100` | Upper bound for batch requests |
+| `MAX_REQUEST_BYTES` | `1048576` | Request body limit |
+| `MAX_CONCURRENT_INFERENCE` | `4` | Inference concurrency bound |
+| `INFERENCE_TIMEOUT_SECONDS` | `2.0` | Per-prediction timeout |
 
-The LLM receives structured features, verdict, score, band, model version, and at
-most the registrable domain — never the full URL, path, or query. See
-`docs/03-llm-integration.md`.
+Settings are read from environment variables or a local `.env` file. `.env` is git-ignored; `.env.example` contains placeholders only.
 
-## Documents
+## Model and data
 
-- `LINKSENTRY_AI_PROJECT_PLAN.md` — reviewed specification and decisions.
-- `docs/00-baseline-report.md` — Phase 1 evidence and open blockers.
-- `docs/01-data-audit.md` — UCI dataset audit.
-- `docs/02-model-baseline.md` — baseline model and gate evidence.
-- `docs/03-llm-integration.md` — LLM boundary, configuration, and verification.
-- `docs/04-progress-report.md` — full project progress report and remaining work.
-- `docs/05-architecture.md` — components, request flows, trust boundaries, deployment topology.
-- `docs/06-runbook.md` — start/stop, health checks, backup/restore, rollback, provider operations.
-- `docs/07-demo-script.md` — repeatable demo sequence with honest failure fallbacks.
-- `docs/09-presentation-package.md` — attribution, evaluation, screenshots, demo sequence, limitations.
-- `docs/10-build-report.md` — chronological account of design, data, model, application, security, and deployment work.
-- `docs/11-public-release-checklist.md` — sanitized-source scope and the remaining release/access/backup gates.
-- `presentation/LinkSentry_AI_Build_Report_DRAFT.pptx` — editable 15-slide project presentation draft with reviewed desktop/mobile captures; owner review remains before final presentation use.
-- `docs/adr/` — architecture decision records (D1–D6, dataset redesign, v6, trend chart).
-- `THIRD_PARTY.md` — attribution and licences.
+- The public code includes the training, evaluation, feature, and serving pipeline.
+- The trained artifact and raw datasets are intentionally excluded from Git.
+- The reported v6 model was trained on the project's v5 URL-only dataset. The public UCI PhiUSIIL Phishing URL dataset is documented in `docs/01-data-audit.md`; it was used for label-mapping audit, not as the v5 training source.
+- Reproducing the exact reported model requires the original authorized v5 training snapshot and pipeline inputs. Those are not distributed here.
+- Dataset metrics are not real-world performance. The Performance page shows held-out and sanity-set measurements with caveats; treat them as project evidence, not a guarantee.
+
+## Project structure
+
+```text
+src/phishing_url_detector/   features, model artifact, API, database, LLM adapter
+src/phishing_url_detector/templates/   Jinja2 UI
+tests/                       unit, integration, and security tests
+configs/                     training configuration and constraints
+scripts/                     dataset and evaluation helpers
+data/raw, data/processed/    local datasets (git-ignored except .gitkeep)
+models/                      local model artifacts and SQLite (git-ignored except .gitkeep)
+docs/                        architecture, ADRs, reports, runbook, screenshots
+deploy/systemd/              reference service units (adjust paths for your host)
+```
+
+## Documentation
+
+- `docs/05-architecture.md` — components, request flows, trust boundaries.
+- `docs/06-runbook.md` — service operations, backup, restore, and rollback.
+- `docs/03-llm-integration.md` — LLM boundary and configuration.
+- `docs/01-data-audit.md` — dataset audit and label mapping.
+- `docs/02-model-baseline.md` — model evaluation evidence.
+- `docs/adr/` — architecture decision records.
+- `docs/07-demo-script.md` — a repeatable demo sequence.
+- `THIRD_PARTY.md` — attribution and third-party licences.
+
+## Limitations and responsible use
+
+- **Lexical features only.** LinkSentry cannot inspect page content, JavaScript, redirects, certificates, or live reputation. A legitimate-looking URL can still be malicious.
+- **No URL fetching.** This is a privacy and safety property, not a complete security analysis.
+- **Scores are not calibrated probabilities.** The model score is a decision signal, not a real-world probability.
+- **Dataset metrics are not real-world accuracy.** The sanity set and held-out test partition are project measurements with known limitations.
+- **The LLM is explanatory.** It can be wrong or generic; it does not change the classifier's decision.
+- **Educational use.** This is a decision-support project, not a security product and not a guarantee that a URL is safe. Do not use it as the only check before visiting a link.
 
 ## Attribution
 
-The initial code foundation is [Arjunren/PhishingURLDetector](https://github.com/Arjunren/PhishingURLDetector) (MIT, commit `d7ebacc`). Our changes are documented as the project develops. Dataset: PhiUSIIL Phishing URL (Website), UCI ML Repository ID 967, CC BY 4.0 — Prasad & Chandra (2024).
+The initial code foundation is [Arjunren/PhishingURLDetector](https://github.com/Arjunren/PhishingURLDetector) (MIT, commit `d7ebacc`). Project changes are documented in the repository history and `docs/`.
 
-This is an educational decision-support tool, not a security product and not a guarantee that a URL is safe.
+Dataset attribution: PhiUSIIL Phishing URL (Website), UCI Machine Learning Repository ID 967, CC BY 4.0 — Prasad & Chandra (2024). See `THIRD_PARTY.md` and `docs/01-data-audit.md`.
+
+## License
+
+MIT. See [`LICENSE`](LICENSE).
