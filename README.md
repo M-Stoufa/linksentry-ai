@@ -176,7 +176,7 @@ Settings are read from environment variables or a local `.env` file. `.env` is g
 
 - The public code includes the training, evaluation, feature, and serving pipeline.
 - The trained artifact and raw datasets are intentionally excluded from Git.
-- The reported v6 model was trained on the project's v5 URL-only dataset. The public UCI PhiUSIIL Phishing URL dataset is documented in `docs/01-data-audit.md`; it was used for label-mapping audit, not as the v5 training source.
+- The reported v6 model was trained on the project's v5 URL-only dataset. The public UCI PhiUSIIL Phishing URL dataset was used for label-mapping audit, not as the v5 training source.
 - Reproducing the exact reported model requires the original authorized v5 training snapshot and pipeline inputs. Those are not distributed here.
 - Dataset metrics are not real-world performance. The Performance page shows held-out and sanity-set measurements with caveats; treat them as project evidence, not a guarantee.
 
@@ -190,20 +190,14 @@ configs/                     training configuration and constraints
 scripts/                     dataset and evaluation helpers
 data/raw, data/processed/    local datasets (git-ignored except .gitkeep)
 models/                      local model artifacts and SQLite (git-ignored except .gitkeep)
-docs/                        architecture, ADRs, reports, runbook, screenshots
+docs/                        UI screenshots and measurement JSON
 deploy/systemd/              reference service units (adjust paths for your host)
 ```
 
 ## Documentation
 
-- `docs/05-architecture.md` — components, request flows, trust boundaries.
-- `docs/06-runbook.md` — service operations, backup, restore, and rollback.
-- `docs/03-llm-integration.md` — LLM boundary and configuration.
-- `docs/01-data-audit.md` — dataset audit and label mapping.
-- `docs/02-model-baseline.md` — model evaluation evidence.
-- `docs/adr/` — architecture decision records.
-- `docs/07-demo-script.md` — a repeatable demo sequence.
-- `THIRD_PARTY.md` — attribution and third-party licences.
+Internal planning notes, architecture decision records, and the operations runbook
+are kept outside this public repository.
 
 ## Limitations and responsible use
 
@@ -216,9 +210,11 @@ deploy/systemd/              reference service units (adjust paths for your host
 
 ## Attribution
 
-The initial code foundation is [Arjunren/PhishingURLDetector](https://github.com/Arjunren/PhishingURLDetector) (MIT, commit `d7ebacc`). Project changes are documented in the repository history and `docs/`.
-
-Dataset attribution: PhiUSIIL Phishing URL (Website), UCI Machine Learning Repository ID 967, CC BY 4.0 — Prasad & Chandra (2024). See `THIRD_PARTY.md` and `docs/01-data-audit.md`.
+- **Code foundation:** [Arjunren/PhishingURLDetector](https://github.com/Arjunren/PhishingURLDetector), MIT, commit `d7ebacc`. The original `LICENSE` is preserved at the repository root.
+- **Skills:** [anthropics/skills](https://github.com/anthropics/skills), commit `e4bb5d9`, Apache-2.0. The `frontend-design` and `webapp-testing` skills under `.opencode/skills/` keep their upstream `LICENSE.txt`.
+- **Audit dataset:** PhiUSIIL Phishing URL (Website), UCI Machine Learning Repository ID 967, CC BY 4.0 — Prasad & Chandra (2024), https://doi.org/10.1016/j.cose.2023.103545. Used only for label-mapping audit; it is not the source of the reported training results.
+- **Training data (not distributed):** Tranco top-1M (mixed provider licences), OpenPhish (research use, attribution required), PhishTank (community feed terms), and MitchellKrogza Phishing.Database (MIT).
+- **Optional LLM:** Google Gemini API free tier, used only to phrase explanations from structured features; it never receives the full URL.
 
 ## License
 

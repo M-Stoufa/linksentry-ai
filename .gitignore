@@ -42,3 +42,10 @@ models/*
 backups/
 notebooks/.ipynb_checkpoints/
 *.exe
+
+# Internal documentation stays local; the public repo ships README.md only
+/AGENTS.md
+/LINKSENTRY_AI_PROJECT_PLAN.md
+/THIRD_PARTY.md
+/docs/*.md
+/docs/**/*.md
