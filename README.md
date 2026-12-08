@@ -83,7 +83,7 @@ Open `.env` and set your own values. Do not commit `.env`.
 
 - `MODEL_PATH` — path to a compatible model artifact.
 - `DATABASE_PATH` — local SQLite file (default `models/predictions.db`).
-- `API_KEY` — optional in development; production requires at least 24 characters.
+- `API_KEY` — optional in development; set a value ≥ 24 characters if you enable an API key requirement.
 - `LLM_PROVIDER` — `none` (default), `mock`, or `gemini`.
 - `GEMINI_API_KEY` — only when `LLM_PROVIDER=gemini`; keep it in `.env` and never commit it.
 
@@ -111,6 +111,8 @@ If you already have a compatible artifact, put it under `models/` and point `MOD
 
 ### 4. Run
 
+The application requires a model artifact (see **Step 3**). Without one, predictions are unavailable but the UI and health endpoints will still respond.
+
 ```bash
 make serve
 # or
@@ -118,9 +120,9 @@ make serve
   --host 127.0.0.1 --port 8000
 ```
 
-Open <http://127.0.0.1:8000>.
+The server prints the address it binds to (default `http://127.0.0.1:8000`). Open that URL in your browser.
 
-The app is created by a uvicorn factory, so no model is loaded at import time. A missing or incompatible model leaves predictions unavailable while the UI and health endpoints can still report status.
+> **Note:** On Windows, use `.venv\Scripts\python` instead of `.venv/bin/python`. The `make serve` target is a convenience wrapper; the direct uvicorn command works everywhere.
 
 ### 5. Test
 
@@ -159,7 +161,7 @@ The classifier is the decision source. The LLM is an explanation layer: it recei
 |---|---|---|
 | `MODEL_PATH` | `models/model.joblib` | Compatible artifact produced by the training command |
 | `DATABASE_PATH` | `models/predictions.db` | Local SQLite database; git-ignored |
-| `API_KEY` | empty | Optional in development; at least 24 characters in production |
+| `API_KEY` | empty | Optional in development; set a value ≥ 24 characters if you require an API key |
 | `LLM_PROVIDER` | `none` | `none`, `mock`, or `gemini` |
 | `GEMINI_API_KEY` | empty | Server-side only; never commit |
 | `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Confirm the current model in Google AI Studio |
@@ -191,7 +193,7 @@ scripts/                     dataset and evaluation helpers
 data/raw, data/processed/    local datasets (git-ignored except .gitkeep)
 models/                      local model artifacts and SQLite (git-ignored except .gitkeep)
 docs/                        UI screenshots and measurement JSON
-deploy/systemd/              reference service units (adjust paths for your host)
+deploy/                      example service units (adapt for your environment)
 ```
 
 ## Documentation
