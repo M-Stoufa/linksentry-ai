@@ -29,7 +29,7 @@ LinkSentry AI estimates whether a URL string resembles known phishing URLs. It a
 - **Redacted history** — query values are stored as `REDACTED`; keys are preserved.
 - **Local-first** — binds to `127.0.0.1` by default and uses a local SQLite database.
 - **FastAPI + Jinja2 UI** — server-rendered pages with no frontend build step.
-- **Tested** — unit, integration, and security tests; hashed development and production lockfiles.
+- **Tested** — unit, integration, and security tests; hashed lockfiles.
 
 ## Screenshots
 
@@ -193,7 +193,6 @@ scripts/                     dataset and evaluation helpers
 data/raw, data/processed/    local datasets (git-ignored except .gitkeep)
 models/                      local model artifacts and SQLite (git-ignored except .gitkeep)
 docs/                        UI screenshots and measurement JSON
-deploy/                      example service units (adapt for your environment)
 ```
 
 ## Documentation

@@ -8,8 +8,36 @@ version = "1.0.0"
 description = "Lexical machine-learning detection of phishing URLs"
 readme = "README.md"
 requires-python = ">=3.13"
-license = "MIT"
-authors = [{name = "Arjunren"}]
+license = {text = "MIT"}
+authors = [
+  {name = "Arjunren", email = "https://github.com/Arjunren"},
+  {name = "M-Stoufa", email = "https://github.com/M-Stoufa"}
+]
+maintainers = [
+  {name = "M-Stoufa", email = "https://github.com/M-Stoufa"}
+]
+keywords = [
+  "phishing",
+  "url-detection",
+  "machine-learning",
+  "security",
+  "fastapi",
+  "scikit-learn"
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Education",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Security",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence"
+]
+urls = {
+  "Repository" = "https://github.com/M-Stoufa/linksentry-ai",
+  "Issues" = "https://github.com/M-Stoufa/linksentry-ai/issues"
+}
 dependencies = [
   "fastapi>=0.115,<1",
   "uvicorn>=0.34,<1",
