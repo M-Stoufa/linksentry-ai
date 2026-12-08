@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Model Performance - LinkSentry AI</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #0d0d0d;
+            --fg: #e8e8e8;
+            --muted: #7a7a7a;
+            --accent: #00d4aa;
+            --accent-dim: #00a386;
+            --card: #1a1a1a;
+            --border: #333333;
+            --danger: #ff4757;
+            --warning: #ffa502;
+            --success: #2ed573;
+            --input-bg: #141414;
+            --focus: #00d4aa;
+        }
+
+        @media (prefers-color-scheme: light) {
+            :root {
+                --bg: #f8f9fa;
+                --fg: #1a1a2e;
+                --muted: #6c757d;
+                --accent: #00b894;
+                --accent-dim: #00a080;
+                --card: #ffffff;
+                --border: #dee2e6;
+                --danger: #e74c3c;
+                --warning: #f39c12;
+                --success: #27ae60;
+                --input-bg: #ffffff;
+                --focus: #00b894;
+            }
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: var(--bg);
+            color: var(--fg);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 1rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .nav-link {
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            text-decoration: none;
+            color: var(--fg);
+            background: var(--card);
+            border: 1px solid var(--border);
+            transition: opacity 0.2s, border-color 0.2s;
+        }
+
+        .nav-link:hover {
+            opacity: 0.85;
+            border-color: var(--accent);
+        }
+
+        .nav-link.active {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .metric-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+
+        .metric-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.75rem;
+        }
+
+        .metric-title {
+            font-size: 0.75rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .metric-badge {
+            font-size: 0.7rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        .badge-success { background: rgba(46, 213, 115, 0.15); color: var(--success); }
+        .badge-warning { background: rgba(255, 165, 2, 0.15); color: var(--warning); }
+        .badge-danger { background: rgba(255, 71, 87, 0.15); color: var(--danger); }
+        .badge-info { background: rgba(0, 212, 170, 0.15); color: var(--accent); }
+
+        .metric-value {
+            font-family: 'SF Mono', Monaco, monospace;
+            font-size: 2.5rem;
+            font-weight: 700;
+            line-height: 1;
+            margin-bottom: 0.25rem;
+        }
+
+        .metric-subtitle {
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+
+        .section-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .section-title {
+            font-size: 1rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--muted);
+        }
+
+        .section-badge {
+            font-size: 0.7rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-weight: 600;
+            background: var(--input-bg);
+            color: var(--muted);
+            border: 1px solid var(--border);
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 0.875rem 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .comparison-table th {
+            background: var(--input-bg);
+            color: var(--muted);
+            font-weight: 500;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            white-space: nowrap;
+        }
+
+        .comparison-table td:first-child {
+            font-weight: 500;
+        }
+
+        .comparison-table .metric-value-cell {
+            font-family: 'SF Mono', Monaco, monospace;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .band-breakdown {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1rem;
+        }
+
+        .band-card {
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.25rem;
+        }
+
+        .band-card.likely_legitimate { border-left: 4px solid var(--success); }
+        .band-card.suspicious { border-left: 4px solid var(--warning); }
+        .band-card.likely_phishing { border-left: 4px solid var(--danger); }
+
+        .band-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .band-name {
+            font-weight: 600;
+            font-size: 1rem;
+            text-transform: capitalize;
+        }
+
+        .band-range {
+            font-size: 0.85rem;
+            color: var(--muted);
+            font-family: 'SF Mono', Monaco, monospace;
+        }
+
+        .band-stats {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .band-stat {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+        }
+
+        .band-stat-label {
+            color: var(--muted);
+        }
+
+        .band-stat-value {
+            font-family: 'SF Mono', Monaco, monospace;
+            font-weight: 500;
+        }
+
+        .validation-notice {
+            background: rgba(0, 212, 170, 0.08);
+            border: 1px solid rgba(0, 212, 170, 0.3);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            font-size: 0.85rem;
+        }
+
+        .validation-notice strong {
+            color: var(--accent);
+        }
+
+        .confusion-matrix {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .cm-cell {
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .cm-label {
+            font-size: 0.7rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+        }
+
+        .cm-value {
+            font-family: 'SF Mono', Monaco, monospace;
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .cm-cell.tp { border-color: var(--danger); }
+        .cm-cell.fp { border-color: var(--warning); }
+        .cm-cell.fn { border-color: var(--warning); }
+        .cm-cell.tn { border-color: var(--success); }
+
+        .sanity-section {
+            margin-top: 2rem;
+        }
+
+        .sanity-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+        }
+
+        .sanity-table th,
+        .sanity-table td {
+            padding: 0.5rem 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .sanity-table th {
+            background: var(--input-bg);
+            color: var(--muted);
+            font-weight: 500;
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .sanity-table td:first-child {
+            font-weight: 500;
+        }
+
+        .actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            text-decoration: none;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover { opacity: 0.85; }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #0d0d0d;
+        }
+
+        .btn-secondary {
+            background: var(--card);
+            border: 1px solid var(--border);
+            color: var(--fg);
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--muted);
+            font-size: 0.85rem;
+        }
+
+        @media (max-width: 800px) {
+            .confusion-matrix { grid-template-columns: 1fr 1fr; }
+            .metric-value { font-size: 2rem; }
+        }
+
+        @media (max-width: 600px) {
+            .container { padding: 1rem; }
+            header { flex-direction: column; align-items: flex-start; }
+            .nav-links { width: 100%; justify-content: space-between; }
+            .comparison-table th:nth-child(3),
+            .comparison-table td:nth-child(3) { display: none; }
+            .actions { flex-direction: column; }
+            .btn { text-align: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div>
+                <h1>Model Performance</h1>
+                <p class="subtitle">LinkSentry AI — v6.0.0 (50-tree Random Forest)</p>
+            </div>
+            <nav class="nav-links">
+                <a href="/" class="nav-link">Analyze</a>
+                <a href="/dashboard" class="nav-link">Dashboard</a>
+                <a href="/performance" class="nav-link active">Model Performance</a>
+                <a href="/about" class="nav-link">About</a>
+                <a href="/history" class="nav-link">History</a>
+            </nav>
+        </header>
+
+
+        <div class="validation-notice">
+            <strong>Source:</strong> Numeric metrics on this page are read from <code>docs/02-model-v6-summary.json</code> and <code>docs/02-sanity-set.json</code>. The page never substitutes hardcoded values.
+        </div>
+
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <div class="metric-header">
+                    <span class="metric-title">Test F1 Score</span>
+                    <span class="metric-badge badge-success">0.890</span>
+                </div>
+                <div class="metric-value">0.890</div>
+                <div class="metric-subtitle">Held-out test (77724 rows)</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-header">
+                    <span class="metric-title">Test ROC-AUC</span>
+                    <span class="metric-badge badge-success">0.971</span>
+                </div>
+                <div class="metric-value">0.971</div>
+                <div class="metric-subtitle">Held-out test partition</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-header">
+                    <span class="metric-title">Test Precision</span>
+                    <span class="metric-badge badge-success">0.915</span>
+                </div>
+                <div class="metric-value">0.915</div>
+                <div class="metric-subtitle">Phishing class precision</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-header">
+                    <span class="metric-title">Test Recall</span>
+                    <span class="metric-badge badge-success">0.866</span>
+                </div>
+                <div class="metric-value">0.866</div>
+                <div class="metric-subtitle">Phishing class recall</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-header">
+                    <span class="metric-title">Test Brier Score</span>
+                    <span class="metric-badge badge-warning">0.0467</span>
+                </div>
+                <div class="metric-value">0.0467</div>
+                <div class="metric-subtitle">Lower is better (calibration)</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-header">
+                    <span class="metric-title">Sanity Set (Expanded)</span>
+
+                    <span class="metric-badge badge-info">68.8%</span>
+
+                </div>
+                <div class="metric-value">68.8%</div>
+                <div class="metric-subtitle">
+
+                    125 URLs, 95% CI 60.2–76.3%
+
+                </div>
+            </div>
+        </div>
+
+        <div class="section-card">
+            <div class="section-header">
+                <span class="section-title">Test vs Validation Comparison</span>
+                <span class="section-badge">v6.0.0 (50 trees)</span>
+            </div>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Metric</th>
+                        <th>Validation</th>
+                        <th>Test</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Accuracy</td>
+                        <td class="metric-value-cell">0.9430</td>
+                        <td class="metric-value-cell">0.9412</td>
+                    </tr>
+                    <tr>
+                        <td>F1 Score</td>
+                        <td class="metric-value-cell">0.8938</td>
+                        <td class="metric-value-cell">0.8900</td>
+                    </tr>
+                    <tr>
+                        <td>ROC-AUC</td>
+                        <td class="metric-value-cell">0.9743</td>
+                        <td class="metric-value-cell">0.9713</td>
+                    </tr>
+                    <tr>
+                        <td>PR-AUC</td>
+                        <td class="metric-value-cell">0.9533</td>
+                        <td class="metric-value-cell">0.9502</td>
+                    </tr>
+                    <tr>
+                        <td>Brier Score</td>
+                        <td class="metric-value-cell">0.0453</td>
+                        <td class="metric-value-cell">0.0467</td>
+                    </tr>
+                    <tr>
+                        <td>False Positive Rate</td>
+                        <td class="metric-value-cell">0.0301</td>
+                        <td class="metric-value-cell">0.0303</td>
+                    </tr>
+                    <tr>
+                        <td>False Negative Rate</td>
+                        <td class="metric-value-cell">0.1278</td>
+                        <td class="metric-value-cell">0.1340</td>
+                    </tr>
+                    <tr>
+                        <td>Precision (phishing)</td>
+                        <td class="metric-value-cell">0.9165</td>
+                        <td class="metric-value-cell">0.9154</td>
+                    </tr>
+                    <tr>
+                        <td>Recall (phishing)</td>
+                        <td class="metric-value-cell">0.8722</td>
+                        <td class="metric-value-cell">0.8660</td>
+                    </tr>
+                    <tr>
+                        <td>Threshold</td>
+                        <td class="metric-value-cell">0.58</td>
+                        <td class="metric-value-cell">0.58</td>
+                    </tr>
+                    <tr>
+                        <td>Support (legitimate)</td>
+                        <td class="metric-value-cell">56371</td>
+                        <td class="metric-value-cell">56368</td>
+                    </tr>
+                    <tr>
+                        <td>Support (phishing)</td>
+                        <td class="metric-value-cell">21357</td>
+                        <td class="metric-value-cell">21356</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="section-card">
+            <div class="section-header">
+                <span class="section-title">Confusion Matrix (Test)</span>
+                <span class="section-badge">Threshold: 0.58</span>
+            </div>
+            <div class="confusion-matrix">
+                <div class="cm-cell tn">
+                    <div class="cm-label">True Negative</div>
+                    <div class="cm-value">54659</div>
+                </div>
+                <div class="cm-cell fp">
+                    <div class="cm-label">False Positive</div>
+                    <div class="cm-value">1709</div>
+                </div>
+                <div class="cm-cell fn">
+                    <div class="cm-label">False Negative</div>
+                    <div class="cm-value">2861</div>
+                </div>
+                <div class="cm-cell tp">
+                    <div class="cm-label">True Positive</div>
+                    <div class="cm-value">18495</div>
+                </div>
+            </div>
+            <p style="margin-top: 1rem; color: var(--muted); font-size: 0.85rem;">
+                Rows = Actual, Columns = Predicted. Labels: 0 = legitimate, 1 = phishing (internal convention).
+            </p>
+        </div>
+
+        <div class="section-card">
+            <div class="section-header">
+                <span class="section-title">Display Band Breakdown (Test)</span>
+            </div>
+            <div class="band-breakdown">
+                <div class="band-card likely_legitimate">
+                    <div class="band-header">
+                        <span class="band-name">Likely Legitimate</span>
+                        <span class="band-range">< 0.57</span>
+                    </div>
+                    <div class="band-stats">
+                        <div class="band-stat">
+                            <span class="band-stat-label">Count</span>
+                            <span class="band-stat-value">57493</span>
+                        </div>
+                        <div class="band-stat">
+                            <span class="band-stat-label">Share</span>
+                            <span class="band-stat-value">74.0%</span>
+                        </div>
+                        <div class="band-stat">
+                            <span class="band-stat-label">Mean Score</span>
+                            <span class="band-stat-value">0.0576</span>
+                        </div>
+                        <div class="band-stat">
+                            <span class="band-stat-label">Observed Phishing Rate</span>
+                            <span class="band-stat-value">4.96%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="band-card suspicious">
+                    <div class="band-header">
+                        <span class="band-name">Suspicious</span>
+                        <span class="band-range">0.57–0.59</span>
+                    </div>
+                    <div class="band-stats">
+                        <div class="band-stat">
+                            <span class="band-stat-label">Count</span>
+                            <span class="band-stat-value">204</span>
+                        </div>
+                        <div class="band-stat">
+                            <span class="band-stat-label">Share</span>
+                            <span class="band-stat-value">0.263%</span>
+                        </div>
+                        <div class="band-stat">
+                            <span class="band-stat-label">Mean Score</span>
+                            <span class="band-stat-value">0.5803</span>
+                        </div>
+                        <div class="band-stat">
+                            <span class="band-stat-label">Observed Phishing Rate</span>
+                            <span class="band-stat-value">44.61%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="band-card likely_phishing">
+                    <div class="band-header">
+                        <span class="band-name">Likely Phishing</span>
+                        <span class="band-range">> 0.59</span>
+                    </div>
+                    <div class="band-stats">
+                        <div class="band-stat">
+                            <span class="band-stat-label">Count</span>
+                            <span class="band-stat-value">20027</span>
+                        </div>
+                        <div class="band-stat">
+                            <span class="band-stat-label">Share</span>
+                            <span class="band-stat-value">25.8%</span>
+                        </div>
+                        <div class="band-stat">
+                            <span class="band-stat-label">Mean Score</span>
+                            <span class="band-stat-value">0.9425</span>
+                        </div>
+                        <div class="band-stat">
+                            <span class="band-stat-label">Observed Phishing Rate</span>
+                            <span class="band-stat-value">91.93%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <p style="margin-top: 1rem; color: var(--muted); font-size: 0.85rem;">
+                The suspicious band is a narrow transition window around the binary threshold (0.58), not a third verdict.
+                The observed phishing rate inside the band (44.6%) confirms it sits at the decision boundary.
+            </p>
+        </div>
+
+        <div class="section-card sanity-section">
+            <div class="section-header">
+                <span class="section-title">Independent Sanity Set (165 URLs)</span>
+                <span class="section-badge">Never used for training/threshold/band selection</span>
+            </div>
+
+            <div class="metrics-grid" style="margin-bottom: 1.5rem;">
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <span class="metric-title">Overall Accuracy</span>
+                        <span class="metric-badge badge-info">71.5%</span>
+                    </div>
+                    <div class="metric-value">71.5%</div>
+                    <div class="metric-subtitle">Wilson 95% CI: 64.2–77.9%</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <span class="metric-title">Expanded Subset</span>
+                        <span class="metric-badge badge-info">68.8%</span>
+                    </div>
+                    <div class="metric-value">68.8%</div>
+                    <div class="metric-subtitle">125 URLs, 95% CI: 60.2–76.3%</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <span class="metric-title">Original Subset</span>
+                        <span class="metric-badge badge-warning">80.0%</span>
+                    </div>
+                    <div class="metric-value">80.0%</div>
+                    <div class="metric-subtitle">40 URLs, 95% CI: 65.2–89.5%</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <span class="metric-title">Balanced Accuracy</span>
+                        <span class="metric-badge badge-success">71.9%</span>
+                    </div>
+                    <div class="metric-value">71.9%</div>
+                    <div class="metric-subtitle">Mean of class accuracies</div>
+                </div>
+            </div>
+
+            <table class="sanity-table">
+                <thead>
+                    <tr>
+                        <th>Category</th>
+                        <th>Rows</th>
+                        <th>Correct</th>
+                        <th>Accuracy</th>
+                        <th>95% CI</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td colspan="5" style="color: var(--muted); font-weight: 600; background: var(--input-bg);">By Actual Class</td></tr>
+                    <tr>
+                        <td>Legitimate</td>
+                        <td>94</td>
+                        <td>65</td>
+                        <td>69.1%</td>
+                        <td>59.2–77.6%</td>
+                    </tr>
+                    <tr>
+                        <td>Phishing</td>
+                        <td>71</td>
+                        <td>53</td>
+                        <td>74.6%</td>
+                        <td>63.4–83.3%</td>
+                    </tr>
+                    <tr><td colspan="5" style="color: var(--muted); font-weight: 600; background: var(--input-bg);">By Origin</td></tr>
+                    <tr>
+                        <td>Original (hand-written)</td>
+                        <td>40</td>
+                        <td>32</td>
+                        <td>80.0%</td>
+                        <td>65.2–89.5%</td>
+                    </tr>
+                    <tr>
+                        <td>Expanded (prospective)</td>
+                        <td>125</td>
+                        <td>86</td>
+                        <td>68.8%</td>
+                        <td>60.2–76.3%</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <p style="margin-top: 1rem; color: var(--muted); font-size: 0.8rem;">
+                Constant-legitimate baseline: 57.0%;
+                constant-phishing baseline: 43.0%.
+                Categories are deliberately unbalanced because they describe hand-written scenarios,
+                not the dataset's class prior. Overall accuracy is not an estimate of real-world base-rate performance.
+            </p>
+
+        </div>
+
+        <div class="section-card">
+            <div class="section-header">
+                <span class="section-title">Artifact Details</span>
+            </div>
+            <div class="status-grid">
+                <div class="status-item">
+                    <span class="status-label">Artifact Path</span>
+                    <span class="status-value">models/model_v6.joblib</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">Size</span>
+                    <span class="status-value">31,715,629 bytes (30.25 MiB)</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">Trees</span>
+                    <span class="status-value">50</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">Model Version</span>
+                    <span class="status-value">6.0.0</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">Binary Threshold</span>
+                    <span class="status-value">0.58</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">Display Bands (low / high)</span>
+                    <span class="status-value">0.57 / 0.59</span>
+                </div>
+            </div>
+        </div>
+
+
+
+        <div class="actions">
+            <a href="/dashboard" class="btn btn-secondary">Back to Dashboard</a>
+            <a href="/about" class="btn btn-primary">Read Methodology</a>
+        </div>
+
+        <footer>
+            <p>LinkSentry AI v1.0.0 — Lexical ML phishing detection. All metrics from saved evaluation reports.</p>
+        </footer>
+    </div>
+</body>
+</html>

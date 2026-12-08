@@ -1,0 +1,302 @@
+{% set active_page = "methodology" %}
+{% extends "base.html" %}
+
+{% block title %}LinkSentry AI — Methodology{% endblock %}
+{% block page_section %}PROJECT NOTES{% endblock %}
+{% block page_title %}Methodology{% endblock %}
+{% block page_subtitle %}How LinkSentry analyzes, evaluates, and protects URL data.{% endblock %}
+{% block page_class %}methodology-page{% endblock %}
+{% block content %}
+<div class="section-card">
+            <h2 class="section-title">Project Overview</h2>
+            <p class="section-subtitle">LinkSentry analyzes URL text without opening the destination. If an explanation is requested, the app can send structured prediction details to the configured LLM provider; the full URL is not sent.</p>
+
+            <p>Key characteristics:</p>
+            <ul>
+                <li><strong>ML Classifier:</strong> Random Forest{% if report %} (v{{ report.version }}, {{ report.trees }} trees){% endif %}, trained on lexical URL features only</li>
+                <li><strong>Features:</strong> 17 lexical features extracted from the URL string (no network I/O)</li>
+                <li><strong>Generative AI:</strong> Google Gemini is available behind a replaceable adapter; the live integration was verified on 2026-12-05. Production currently runs with LLM explanations disabled.</li>
+                <li><strong>Persistence:</strong> SQLite with redacted URLs (query values removed; path segments matching the secret-token heuristic are also redacted)</li>
+                <li><strong>API:</strong> FastAPI with Jinja2 UI and Prometheus metrics</li>
+                <li><strong>Privacy:</strong> Full URL, path, and query never sent to any LLM; only structured features, verdict, score, band, model version, and registrable domain</li>
+            </ul>
+        </div>
+
+        <div class="section-card">
+            <h2 class="section-title">Architecture</h2>
+            <p class="section-subtitle">High-level data flow from URL submission to prediction and explanation.</p>
+
+            <div class="architecture-flow" aria-label="Architecture data flow">
+                <ol class="arch-pipeline">
+                    <li class="arch-step">
+                        <span class="arch-kicker">01 · Input</span>
+                        <h3>URL text</h3>
+                        <p>The submitted string is analyzed; the destination is never opened or fetched.</p>
+                    </li>
+                    <li class="arch-step">
+                        <span class="arch-kicker">02 · Analyze</span>
+                        <h3>Features + model</h3>
+                        <p>FastAPI extracts 17 lexical features and loads the v6 Random Forest prediction.</p>
+                    </li>
+                    <li class="arch-step">
+                        <span class="arch-kicker">03 · Decide</span>
+                        <h3>Score + verdict</h3>
+                        <p>The classifier returns a model score, binary prediction, and display band.</p>
+                    </li>
+                </ol>
+                <div class="arch-outputs">
+                    <section class="arch-output">
+                        <span class="arch-kicker">Application data</span>
+                        <h3>SQLite → History & Dashboard</h3>
+                        <p>The app persists the prediction with a redacted URL.</p>
+                    </section>
+                    <section class="arch-output">
+                        <span class="arch-kicker">Optional explanation</span>
+                        <h3>Structured context → LLM adapter</h3>
+                        <p>Only structured prediction details are sent; the full URL, path, and query are excluded. Production currently disables this path.</p>
+                    </section>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-card">
+            <h2 class="section-title">Feature Extraction (Privacy by Design)</h2>
+            <p class="section-subtitle">All 17 features are computed from the URL string locally. No DNS, HTTP, WHOIS, or page content is ever fetched.</p>
+
+            <div class="feature-grid">
+                <div class="feature-item">
+                    <div class="feature-name">url_length</div>
+                    <div class="feature-desc">Total character count of the URL string</div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-name">hostname_length</div>
+                    <div class="feature-desc">Length of the hostname portion</div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-name">dot_count</div>
+                    <div class="feature-desc">Number of dots in the URL</div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-name">subdomain_count</div>
+                    <div class="feature-desc">Number of subdomain labels</div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-name">digit_ratio</div>
+                    <div class="feature-desc">Ratio of digit characters in the hostname</div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-name">special_character_ratio</div>
+                    <div class="feature-desc">Ratio of non-alphanumeric characters</div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-name">uses_https</div>
+                    <div class="feature-desc">Boolean: scheme is https (lexical only)</div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-name">host_is_ip</div>
+                    <div class="feature-desc">Boolean: hostname is an IP address</div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-name">suspicious_keyword_count</div>
+                    <div class="feature-desc">Count of known suspicious keywords in the URL</div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-name">path_length</div>
+                    <div class="feature-desc">Length of the URL path</div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-name">query_length</div>
+                    <div class="feature-desc">Length of the query string</div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-name">url_entropy</div>
+                    <div class="feature-desc">Shannon entropy of the URL string</div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-name">has_punycode</div>
+                    <div class="feature-desc">Boolean: xn-- label present (IDN)</div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-name">hyphen_count</div>
+                    <div class="feature-desc">Number of hyphens in the URL</div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-name">at_count</div>
+                    <div class="feature-desc">Number of @ symbols in the URL</div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-name">percent_count</div>
+                    <div class="feature-desc">Number of percent-encoded characters</div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-name">starts_with_www</div>
+                    <div class="feature-desc">Boolean: hostname starts with www.</div>
+                </div>
+            </div>
+
+            <p class="feature-schema-note">This is the complete schema (<code>url-lexical-v2</code>). See <code>src/phishing_url_detector/features.py</code> for the implementation.</p>
+        </div>
+
+        <div class="section-card">
+            <h2 class="section-title">Model Training & Evaluation</h2>
+            <p class="section-subtitle">Rigorous, leakage-free pipeline with domain-grouped splits and validation-only model selection.</p>
+
+            <h3>Dataset (v5)</h3>
+            <ul>
+                <li><strong>Source:</strong> UCI Phishing Websites dataset (11,055 rows) + diverse benign URLs from Tranco, Common Crawl, and phishing feeds</li>
+                <li><strong>Split strategy:</strong> Registrable-domain grouped, class-stratified, seeded 70/15/15 (train/val/test)</li>
+                <li><strong>UCI mapping:</strong> Original <code>1 = legitimate</code>, <code>0 = phishing</code>; internal convention <code>1 = phishing</code></li>
+                <li><strong>Test partition:</strong> Evaluated exactly once after model selection</li>
+            </ul>
+
+            <h3>Model Selection (v6)</h3>
+            <ul>
+                <li><strong>Algorithm:</strong> Random Forest{% if report %} ({{ report.trees }} trees, max_depth=None, default class_weight){% endif %}</li>
+                <li><strong>Selection criterion:</strong> Validation-only tree-count experiment with pre-registered tolerances (F1 ≤ 0.005, ROC-AUC ≤ 0.003, Brier ≤ 0.005 vs 200-tree forest)</li>
+                <li><strong>Result:</strong> {% if report %}{{ report.trees }}-tree prefix adopted as v6 (validation F1 {{ "%.4f"|format(report.validation.f1) }}); the larger 200-tree v5 remains selectable{% else %}50-tree prefix adopted as v6; the larger 200-tree v5 remains selectable{% endif %}</li>
+                <li><strong>Compression:</strong> joblib <code>compress=3</code> (zlib level 3){% if report %} → {{ "%.2f"|format(report.artifact_mib) }} MiB artifact{% endif %}</li>
+            </ul>
+
+            <h3>Display Bands</h3>
+            <ul>
+                {% if report %}
+                <li>Chosen on validation data as a narrow transition window around the binary threshold ({{ "%.2f"|format(report.bands.binary) }})</li>
+                <li>Low: {{ "%.2f"|format(report.bands.low) }}, High: {{ "%.2f"|format(report.bands.high) }} — <strong>not a third verdict</strong></li>
+                <li>Test band support: Likely Legitimate {{ "%.1f"|format(report.test_bands.likely_legitimate.share * 100) }}%, Suspicious {{ "%.1f"|format(report.test_bands.suspicious.share * 100) }}%, Likely Phishing {{ "%.1f"|format(report.test_bands.likely_phishing.share * 100) }}%</li>
+                <li>Suspicious band observed phishing rate: {{ "%.1f"|format(report.test_bands.suspicious.observed_phishing_rate * 100) }}% (confirms boundary)</li>
+                {% else %}
+                <li>Band thresholds and support are read from <code>docs/02-model-v6-summary.json</code>; that report is currently unavailable.</li>
+                {% endif %}
+            </ul>
+        </div>
+
+        <div class="section-card">
+            <h2 class="section-title">Generative AI Integration (Phase 4)</h2>
+            <p class="section-subtitle">LLM explains the ML result — never changes prediction, score, or band.</p>
+
+            <div class="table-scroll" role="region" aria-label="LLM data privacy boundary" tabindex="0">
+            <table class="decision-table">
+                <thead>
+                    <tr>
+                        <th>Sent to Provider</th>
+                        <th>Never Sent</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>Prediction (phishing/legitimate)</td><td>Full URL</td></tr>
+                    <tr><td>Model score & display band</td><td>Path</td></tr>
+                    <tr><td>Model version</td><td>Query string or fragment</td></tr>
+                    <tr><td>Extracted feature names & values</td><td>Page content, headers, cookies</td></tr>
+                    <tr><td>Registrable domain (at most)</td><td>WHOIS, DNS, TLS, reputation data</td></tr>
+                </tbody>
+            </table>
+            </div>
+
+            <h3>Current Status</h3>
+            <ul>
+                <li><strong>Provider:</strong>
+                    {% if llm.provider == "gemini" %}
+                    Google Gemini <code>{{ llm.model }}</code> (free tier)
+                    {% elif llm.provider == "mock" %}
+                    Mock provider (tests only — not a live AI)
+                    {% else %}
+                    Not configured
+                    {% endif %}
+                </li>
+                <li><strong>Runtime status:</strong> {{ llm.label }}</li>
+                <li><strong>Live check:</strong> Successful Gemini response verified on 2026-12-05 with model <code>gemini-3.5-flash-lite</code>; the URL was analyzed as text only.</li>
+                <li><strong>Configuration:</strong> Production uses <code>LLM_PROVIDER=none</code>; local preview and tests can use the mock provider. No API key is shown here.</li>
+                <li><strong>Tests:</strong> Mock provider verified; tests assert privacy boundary</li>
+            </ul>
+        </div>
+
+        <div class="section-card">
+            <h2 class="section-title">Known Limitations</h2>
+            <p class="section-subtitle">Honest assessment of where the system falls short.</p>
+
+            <div class="limitation-card">
+                <div class="limitation-title">Lexical-only features</div>
+                <p>The model sees only the URL string. It cannot detect phishing that uses clean-looking URLs with malicious page content, compromised legitimate domains, or sophisticated social engineering in page rendering.</p>
+            </div>
+
+            <div class="limitation-card">
+                <div class="limitation-title">No real-time threat intelligence</div>
+                <p>No DNS resolution, SSL certificate inspection, WHOIS age checks, blocklist lookups, or browser-based rendering. A URL scored "legitimate" may still host phishing content.</p>
+            </div>
+
+            <div class="limitation-card">
+                <div class="limitation-title">Score is not a calibrated probability</div>
+                <p>The model score is the Random Forest's fraction of positive votes (0.0–1.0). It is not a calibrated real-world probability.{% if report %} The Brier score on test is {{ "%.3f"|format(report.test.brier) }}, indicating room for calibration improvement.{% endif %}</p>
+            </div>
+
+            <div class="limitation-card">
+                <div class="limitation-title">Sanity set is hand-written, not field-deployed</div>
+                <p>{% if sanity %}The {{ sanity.rows }}-row sanity set ({{ "%.1f"|format(sanity.by_origin.expanded.accuracy * 100) }}% on the expanded subset, {{ "%.1f"|format(sanity.accuracy * 100) }}% overall){% else %}The hand-written sanity set{% endif %} uses constructed URLs with known patterns. It does not represent real-world base rates or adversarial diversity. Its accuracy is not an estimate of production performance.</p>
+            </div>
+
+            <div class="limitation-card">
+                <div class="limitation-title">Free-tier LLM constraints</div>
+                <ul>
+                    <li>Gemini free tier has strict rate limits (RPM/TPM) — 503 errors expected under load</li>
+                    <li>No SLA, no data residency guarantees, model versions may change</li>
+                    <li>Explanations may hallucinate; they are labeled with provider/model for traceability</li>
+                </ul>
+            </div>
+
+            <div class="limitation-card">
+                <div class="limitation-title">WSL /mnt/c mount is slow</div>
+                <p>Model loading from <code>/mnt/c</code> takes 36–55 s cold (checksum + unpickle overhead). Production must copy the artifact to native ext4 (7–9 s cold ready). See <code>docs/02-startup-measurement.md</code>.</p>
+            </div>
+
+            <div class="limitation-card">
+                <div class="limitation-title">Single model version in service</div>
+                <p>The API loads one model at startup. A/B testing or gradual rollout requires multiple service instances. Model version is returned in every response for traceability.</p>
+            </div>
+        </div>
+
+        <div class="section-card">
+            <h2 class="section-title">Key Design Decisions (ADRs)</h2>
+            <p class="section-subtitle">Architectural decisions recorded during development.</p>
+
+            <div class="table-scroll" role="region" aria-label="Architecture decision records" tabindex="0">
+            <table class="decision-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Decision</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>D1</td><td>Candidate A (<code>Arjunren/PhishingURLDetector</code>, MIT) as code foundation</td><td><span class="badge badge-complete">Accepted</span></td></tr>
+                    <tr><td>D2</td><td>Gemini free tier behind provider adapter</td><td><span class="badge badge-complete">Accepted</span></td></tr>
+                    <tr><td>D3</td><td>Random Forest selected (validation advantage exceeds tolerances); v6 = 50 trees, v5 selectable</td><td><span class="badge badge-complete">Accepted</span></td></tr>
+                    <tr><td>D4</td><td>Same-LAN demo default; authenticated tailnet for remote; public needs approval</td><td><span class="badge badge-complete">Accepted</span></td></tr>
+                    <tr><td>D5</td><td>Persist redacted URLs (query values removed; secret-like path segments matching the redaction heuristic)</td><td><span class="badge badge-complete">Accepted</span></td></tr>
+                    <tr><td>D6</td><td>Three display bands as thresholds of binary classifier; suspicious is narrow transition window</td><td><span class="badge badge-complete">Accepted</span></td></tr>
+                    <tr><td>—</td><td>Dataset v5 redesign: diverse benign + phishing feeds, domain-grouped splits</td><td><span class="badge badge-complete">Accepted</span></td></tr>
+                </tbody>
+            </table>
+            </div>
+        </div>
+
+        <div class="section-card">
+            <h2 class="section-title">References & Documentation</h2>
+            <ul>
+                <li><strong>Project Plan:</strong> <code>LINKSENTRY_AI_PROJECT_PLAN.md</code></li>
+                <li><strong>Baseline Report:</strong> <code>docs/00-baseline-report.md</code></li>
+                <li><strong>Model Baseline (v6):</strong> <code>docs/02-model-baseline.md</code></li>
+                <li><strong>Sanity Set:</strong> <code>docs/02-sanity-set.md</code></li>
+                <li><strong>RF Size Experiment:</strong> <code>docs/02-rf-size-experiment.md</code></li>
+                <li><strong>Startup Measurement:</strong> <code>docs/02-startup-measurement.md</code></li>
+                <li><strong>LLM Integration:</strong> <code>docs/03-llm-integration.md</code></li>
+                <li><strong>Progress Report:</strong> <code>docs/04-progress-report.md</code></li>
+                <li><strong>v6 Summary:</strong> <code>docs/02-model-v6-summary.json</code></li>
+            </ul>
+        </div>
+
+        <div class="footer-links">
+            <a href="/dashboard" class="footer-link">← Dashboard</a>
+            <a href="/performance" class="footer-link">Model Performance →</a>
+        </div>
+{% endblock %}

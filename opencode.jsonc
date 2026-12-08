@@ -1,0 +1,10 @@
+// Project-local OpenCode configuration. No secrets.
+// MCP servers are added with `opencode mcp add ...` only when needed.
+{
+  "$schema": "https://opencode.ai/config.json",
+  "permissions": [
+    { "action": "skill", "resource": "*", "effect": "ask" },
+    { "action": "skill", "resource": "frontend-design", "effect": "ask" },
+    { "action": "skill", "resource": "webapp-testing", "effect": "ask" }
+  ]
+}

@@ -1,0 +1,193 @@
+{% set active_page = "dashboard" %}
+{% extends "base.html" %}
+
+{% block title %}LinkSentry AI — Dashboard{% endblock %}
+{% block page_section %}OVERVIEW{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block page_subtitle %}Model health, evaluation signals, and recent activity.{% endblock %}
+{% block page_class %}dashboard-page{% endblock %}
+{% block content %}
+{% if model %}
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <div class="metric-header">
+                    <span class="metric-title">Model Version</span>
+                    <span class="metric-badge badge-info">v{{ model.version }}</span>
+                </div>
+                <div class="metric-value">{{ model.version }}</div>
+                <div class="metric-subtitle">{{ model.algorithm }}</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-header">
+                    <span class="metric-title">Test F1 Score</span>
+                    {% if report %}
+                    <span class="metric-badge badge-success">{{ "%.3f"|format(report.test.f1) }}</span>
+                    {% endif %}
+                </div>
+                <div class="metric-value">{% if report %}{{ "%.3f"|format(report.test.f1) }}{% else %}—{% endif %}</div>
+                <div class="metric-subtitle">Held-out test partition</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-header">
+                    <span class="metric-title">Test ROC-AUC</span>
+                    {% if report %}
+                    <span class="metric-badge badge-success">{{ "%.3f"|format(report.test.roc_auc) }}</span>
+                    {% endif %}
+                </div>
+                <div class="metric-value">{% if report %}{{ "%.3f"|format(report.test.roc_auc) }}{% else %}—{% endif %}</div>
+                <div class="metric-subtitle">Held-out test partition</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-header">
+                    <span class="metric-title">Artifact Size</span>
+                    {% if report %}
+                    <span class="metric-badge badge-info">{{ "%.2f"|format(report.artifact_mib) }} MiB</span>
+                    {% endif %}
+                </div>
+                <div class="metric-value">{% if report %}{{ "%.2f"|format(report.artifact_mib) }}{% else %}—{% endif %}</div>
+                <div class="metric-subtitle">MiB (compressed artifact)</div>
+            </div>
+        </div>
+
+        {% if not report %}
+        <div class="section-card">
+            <div class="empty-state">
+                <h2>Saved performance report unavailable</h2>
+                <p>{{ report_error or "The saved evaluation report could not be loaded." }}</p>
+                <p>No fallback metric values are shown.</p>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="section-card">
+            <div class="section-header">
+                <span class="section-title">Model Configuration</span>
+            </div>
+            <div class="status-grid">
+                <div class="status-item">
+                    <span class="status-label">Algorithm</span>
+                    <span class="status-value">{{ model.algorithm }}</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">Trees</span>
+                    <span class="status-value">{% if report %}{{ report.trees }}{% else %}—{% endif %}</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">Binary Threshold</span>
+                    <span class="status-value">{{ "%.2f"|format(model.threshold) }}</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">Version</span>
+                    <span class="status-value">{{ model.version }}</span>
+                </div>
+            </div>
+            <div class="band-info">
+                <div class="band-item band-likely_legitimate">
+                    <span class="band-dot band-dot-likely_legitimate"></span>
+                    <span>Likely Legitimate < {{ "%.2f"|format(model.low_band) }}</span>
+                </div>
+                <div class="band-item band-suspicious">
+                    <span class="band-dot band-dot-suspicious"></span>
+                    <span>Suspicious {{ "%.2f"|format(model.low_band) }}–{{ "%.2f"|format(model.high_band) }}</span>
+                </div>
+                <div class="band-item band-likely_phishing">
+                    <span class="band-dot band-dot-likely_phishing"></span>
+                    <span>Likely Phishing ≥ {{ "%.2f"|format(model.high_band) }}</span>
+                </div>
+            </div>
+            <p class="config-note">
+                The suspicious band is a narrow transition window around the binary threshold, not a third verdict.
+            </p>
+        </div>
+
+        {% if stats and stats.total > 0 %}
+        <div class="section-card">
+            <div class="section-header">
+                <span class="section-title">Recent Activity</span>
+                <a href="/history" class="section-link">View All →</a>
+            </div>
+            {% if predictions %}
+            <div class="table-scroll" role="region" aria-label="Recent prediction table" tabindex="0">
+            <table class="recent-table">
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>URL (Redacted)</th>
+                        <th>Domain</th>
+                        <th>Prediction</th>
+                        <th>Band</th>
+                        <th>Score</th>
+                        <th>Latency</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for pred in predictions[:10] %}
+                    <tr>
+                        <td>{{ pred.created_at | datetime }}</td>
+                        <td class="url-cell" title="{{ pred.url_redacted }}">{{ pred.url_redacted }}</td>
+                        <td>{{ pred.registrable_domain or '-' }}</td>
+                        <td><span class="prediction-badge prediction-{{ pred.prediction }}">{{ pred.prediction }}</span></td>
+                        <td><span class="band-badge band-{{ pred.band }}">{{ pred.band }}</span></td>
+                        <td class="score-value">{{ "%.4f"|format(pred.model_score) }}</td>
+                        <td class="latency-value">{{ pred.latency_ms }} ms</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <h2>No recent predictions</h2>
+                <p>Analyze a URL to see activity here.</p>
+            </div>
+            {% endif %}
+        </div>
+        {% else %}
+        <div class="section-card">
+            <div class="section-header">
+                <span class="section-title">Recent Activity</span>
+            </div>
+            <div class="empty-state">
+                <h2>No predictions recorded yet</h2>
+                <p>Submit a URL on the <a href="/">Analyze</a> page to see activity here.</p>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="section-card">
+            <div class="section-header">
+                <span class="section-title">System Status</span>
+            </div>
+            <div class="status-grid">
+                <div class="status-item">
+                    <span class="status-label">Model Status</span>
+                    <span class="status-value status-ok">Loaded</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">Database</span>
+                    <span class="status-value status-ok">Connected</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">LLM Provider</span>
+                    <span class="status-value {% if llm.ready %}status-ok{% else %}status-warn{% endif %}">
+                        {{ llm.label }}
+                    </span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">Metrics Source</span>
+                    <span class="status-value {% if report %}status-ok{% else %}status-warn{% endif %}">
+                        {% if report %}docs/02-model-v6-summary.json{% else %}Unavailable{% endif %}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="actions">
+            <a href="/" class="btn btn-primary">Analyze a URL</a>
+            <a href="/performance" class="btn btn-secondary">View Model Performance</a>
+        </div>
+        {% endif %}
+{% endblock %}

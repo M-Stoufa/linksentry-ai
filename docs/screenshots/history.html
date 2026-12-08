@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediction History - LinkSentry AI</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #0d0d0d;
+            --fg: #e8e8e8;
+            --muted: #7a7a7a;
+            --accent: #00d4aa;
+            --accent-dim: #00a386;
+            --card: #1a1a1a;
+            --border: #333333;
+            --danger: #ff4757;
+            --warning: #ffa502;
+            --success: #2ed573;
+            --input-bg: #141414;
+            --focus: #00d4aa;
+        }
+
+        @media (prefers-color-scheme: light) {
+            :root {
+                --bg: #f8f9fa;
+                --fg: #1a1a2e;
+                --muted: #6c757d;
+                --accent: #00b894;
+                --accent-dim: #00a080;
+                --card: #ffffff;
+                --border: #dee2e6;
+                --danger: #e74c3c;
+                --warning: #f39c12;
+                --success: #27ae60;
+                --input-bg: #ffffff;
+                --focus: #00b894;
+            }
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: var(--bg);
+            color: var(--fg);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .stats {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .stat-label {
+            font-size: 0.7rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .stat-value {
+            font-family: 'SF Mono', Monaco, monospace;
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .table-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        .history-table th,
+        .history-table td {
+            padding: 0.875rem 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .history-table th {
+            background: var(--input-bg);
+            color: var(--muted);
+            font-weight: 500;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            white-space: nowrap;
+        }
+
+        .history-table tbody tr:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .history-table td:first-child {
+            font-family: 'SF Mono', Monaco, monospace;
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+
+        .url-cell {
+            font-family: 'SF Mono', Monaco, monospace;
+            font-size: 0.8rem;
+            max-width: 300px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .band-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.625rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .band-likely_legitimate { background: rgba(46, 213, 115, 0.15); color: var(--success); }
+        .band-suspicious { background: rgba(255, 165, 2, 0.15); color: var(--warning); }
+        .band-likely_phishing { background: rgba(255, 71, 87, 0.15); color: var(--danger); }
+
+        .prediction-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.625rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .prediction-phishing { background: rgba(255, 71, 87, 0.15); color: var(--danger); }
+        .prediction-legitimate { background: rgba(46, 213, 115, 0.15); color: var(--success); }
+
+        .score-value {
+            font-family: 'SF Mono', Monaco, monospace;
+            font-size: 0.85rem;
+        }
+
+        .latency-value {
+            font-family: 'SF Mono', Monaco, monospace;
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--muted);
+        }
+
+        .empty-state h2 {
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+            color: var(--fg);
+        }
+
+        .actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            text-decoration: none;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover { opacity: 0.85; }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #0d0d0d;
+        }
+
+        .btn-secondary {
+            background: var(--card);
+            border: 1px solid var(--border);
+            color: var(--fg);
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--muted);
+            font-size: 0.85rem;
+        }
+
+        @media (max-width: 800px) {
+            .history-table th:nth-child(3),
+            .history-table td:nth-child(3),
+            .history-table th:nth-child(6),
+            .history-table td:nth-child(6) {
+                display: none;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .container { padding: 1rem; }
+            header { flex-direction: column; align-items: flex-start; }
+            .history-table th:nth-child(4),
+            .history-table td:nth-child(4),
+            .history-table th:nth-child(5),
+            .history-table td:nth-child(5) {
+                display: none;
+            }
+            .actions { flex-direction: column; }
+            .btn { text-align: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Prediction History</h1>
+            <div class="stats">
+                <div class="stat-item">
+                    <span class="stat-label">Total Predictions</span>
+                    <span class="stat-value">17</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Phishing</span>
+                    <span class="stat-value" style="color: var(--danger)">14</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Legitimate</span>
+                    <span class="stat-value" style="color: var(--success)">3</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Avg Latency</span>
+                    <span class="stat-value">49.8 ms</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="table-card">
+
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>URL (Redacted)</th>
+                        <th>Domain</th>
+                        <th>Prediction</th>
+                        <th>Band</th>
+                        <th>Score</th>
+                        <th>Latency</th>
+                    </tr>
+                </thead>
+                <tbody>
+
+                    <tr>
+                        <td>2026-12-01 22:48:03 UTC</td>
+                        <td class="url-cell" title="http://paypal-account-verify.example.com/login/secure?session=REDACTED&amp;user=REDACTED">http://paypal-account-verify.example.com/login/secure?session=REDACTED&amp;user=REDACTED</td>
+                        <td>example.com</td>
+                        <td><span class="prediction-badge prediction-phishing">phishing</span></td>
+                        <td><span class="band-badge band-likely_phishing">likely_phishing</span></td>
+                        <td class="score-value">0.9400</td>
+                        <td class="latency-value">15 ms</td>
+                    </tr>
+
+                    <tr>
+                        <td>2026-12-01 22:48:02 UTC</td>
+                        <td class="url-cell" title="https://www.example.org/articles/2026/security-awareness">https://www.example.org/articles/2026/security-awareness</td>
+                        <td>example.org</td>
+                        <td><span class="prediction-badge prediction-legitimate">legitimate</span></td>
+                        <td><span class="band-badge band-likely_legitimate">likely_legitimate</span></td>
+                        <td class="score-value">0.4800</td>
+                        <td class="latency-value">181 ms</td>
+                    </tr>
+
+                    <tr>
+                        <td>2026-11-25 14:30:15 UTC</td>
+                        <td class="url-cell" title="https://example.org/login">https://example.org/login</td>
+                        <td>example.org</td>
+                        <td><span class="prediction-badge prediction-legitimate">legitimate</span></td>
+                        <td><span class="band-badge band-likely_legitimate">likely_legitimate</span></td>
+                        <td class="score-value">0.4498</td>
+                        <td class="latency-value">31 ms</td>
+                    </tr>
+
+                    <tr>
+                        <td>2026-11-25 14:24:59 UTC</td>
+                        <td class="url-cell" title="https://example.org/login">https://example.org/login</td>
+                        <td>example.org</td>
+                        <td><span class="prediction-badge prediction-legitimate">legitimate</span></td>
+                        <td><span class="band-badge band-likely_legitimate">likely_legitimate</span></td>
+                        <td class="score-value">0.4498</td>
+                        <td class="latency-value">458 ms</td>
+                    </tr>
+
+                    <tr>
+                        <td>2026-11-24 21:57:13 UTC</td>
+                        <td class="url-cell" title="https://example.com/test">https://example.com/test</td>
+                        <td>example.com</td>
+                        <td><span class="prediction-badge prediction-phishing">phishing</span></td>
+                        <td><span class="band-badge band-likely_phishing">likely_phishing</span></td>
+                        <td class="score-value">1.0000</td>
+                        <td class="latency-value">7 ms</td>
+                    </tr>
+
+                    <tr>
+                        <td>2026-11-24 21:55:09 UTC</td>
+                        <td class="url-cell" title="https://example.com/test">https://example.com/test</td>
+                        <td>example.com</td>
+                        <td><span class="prediction-badge prediction-phishing">phishing</span></td>
+                        <td><span class="band-badge band-likely_phishing">likely_phishing</span></td>
+                        <td class="score-value">1.0000</td>
+                        <td class="latency-value">10 ms</td>
+                    </tr>
+
+                    <tr>
+                        <td>2026-11-24 21:23:48 UTC</td>
+                        <td class="url-cell" title="https://example.com">https://example.com</td>
+                        <td>example.com</td>
+                        <td><span class="prediction-badge prediction-phishing">phishing</span></td>
+                        <td><span class="band-badge band-likely_phishing">likely_phishing</span></td>
+                        <td class="score-value">0.9999</td>
+                        <td class="latency-value">1 ms</td>
+                    </tr>
+
+                    <tr>
+                        <td>2026-11-24 21:23:48 UTC</td>
+                        <td class="url-cell" title="https://example.com">https://example.com</td>
+                        <td>example.com</td>
+                        <td><span class="prediction-badge prediction-phishing">phishing</span></td>
+                        <td><span class="band-badge band-likely_phishing">likely_phishing</span></td>
+                        <td class="score-value">0.9999</td>
+                        <td class="latency-value">9 ms</td>
+                    </tr>
+
+                    <tr>
+                        <td>2026-11-24 21:12:10 UTC</td>
+                        <td class="url-cell" title="https://example.com">https://example.com</td>
+                        <td>example.com</td>
+                        <td><span class="prediction-badge prediction-phishing">phishing</span></td>
+                        <td><span class="band-badge band-likely_phishing">likely_phishing</span></td>
+                        <td class="score-value">0.9999</td>
+                        <td class="latency-value">7 ms</td>
+                    </tr>
+
+                    <tr>
+                        <td>2026-11-24 21:09:50 UTC</td>
+                        <td class="url-cell" title="https://example.com">https://example.com</td>
+                        <td>example.com</td>
+                        <td><span class="prediction-badge prediction-phishing">phishing</span></td>
+                        <td><span class="band-badge band-likely_phishing">likely_phishing</span></td>
+                        <td class="score-value">0.9999</td>
+                        <td class="latency-value">5 ms</td>
+                    </tr>
+
+                    <tr>
+                        <td>2026-11-24 21:09:07 UTC</td>
+                        <td class="url-cell" title="https://example.com">https://example.com</td>
+                        <td>example.com</td>
+                        <td><span class="prediction-badge prediction-phishing">phishing</span></td>
+                        <td><span class="band-badge band-likely_phishing">likely_phishing</span></td>
+                        <td class="score-value">0.9999</td>
+                        <td class="latency-value">32 ms</td>
+                    </tr>
+
+                    <tr>
+                        <td>2026-11-24 21:07:51 UTC</td>
+                        <td class="url-cell" title="https://example.com">https://example.com</td>
+                        <td>example.com</td>
+                        <td><span class="prediction-badge prediction-phishing">phishing</span></td>
+                        <td><span class="band-badge band-likely_phishing">likely_phishing</span></td>
+                        <td class="score-value">0.9999</td>
+                        <td class="latency-value">13 ms</td>
+                    </tr>
+
+                    <tr>
+                        <td>2026-11-24 21:06:52 UTC</td>
+                        <td class="url-cell" title="https://example.com">https://example.com</td>
+                        <td>example.com</td>
+                        <td><span class="prediction-badge prediction-phishing">phishing</span></td>
+                        <td><span class="band-badge band-likely_phishing">likely_phishing</span></td>
+                        <td class="score-value">0.9999</td>
+                        <td class="latency-value">4 ms</td>
+                    </tr>
+
+                    <tr>
+                        <td>2026-11-24 21:06:18 UTC</td>
+                        <td class="url-cell" title="https://example.com">https://example.com</td>
+                        <td>example.com</td>
+                        <td><span class="prediction-badge prediction-phishing">phishing</span></td>
+                        <td><span class="band-badge band-likely_phishing">likely_phishing</span></td>
+                        <td class="score-value">0.9999</td>
+                        <td class="latency-value">4 ms</td>
+                    </tr>
+
+                    <tr>
+                        <td>2026-11-24 21:05:42 UTC</td>
+                        <td class="url-cell" title="https://example.com">https://example.com</td>
+                        <td>example.com</td>
+                        <td><span class="prediction-badge prediction-phishing">phishing</span></td>
+                        <td><span class="band-badge band-likely_phishing">likely_phishing</span></td>
+                        <td class="score-value">0.9999</td>
+                        <td class="latency-value">32 ms</td>
+                    </tr>
+
+                    <tr>
+                        <td>2026-11-24 21:04:25 UTC</td>
+                        <td class="url-cell" title="https://example.com">https://example.com</td>
+                        <td>example.com</td>
+                        <td><span class="prediction-badge prediction-phishing">phishing</span></td>
+                        <td><span class="band-badge band-likely_phishing">likely_phishing</span></td>
+                        <td class="score-value">0.9999</td>
+                        <td class="latency-value">14 ms</td>
+                    </tr>
+
+                    <tr>
+                        <td>2026-11-24 21:01:53 UTC</td>
+                        <td class="url-cell" title="https://example.com">https://example.com</td>
+                        <td>example.com</td>
+                        <td><span class="prediction-badge prediction-phishing">phishing</span></td>
+                        <td><span class="band-badge band-likely_phishing">likely_phishing</span></td>
+                        <td class="score-value">0.9999</td>
+                        <td class="latency-value">23 ms</td>
+                    </tr>
+
+                </tbody>
+            </table>
+
+        </div>
+
+        <div class="actions">
+            <a href="/" class="btn btn-primary">Analyze URL</a>
+            <a href="/version" class="btn btn-secondary">API Info</a>
+        </div>
+
+        <footer>
+            <p>LinkSentry AI v1.0.0 — Lexical ML phishing detection. All URLs are redacted before storage.</p>
+        </footer>
+    </div>
+</body>
+</html>

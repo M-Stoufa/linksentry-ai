@@ -1,0 +1,117 @@
+{% set active_page = "analyze" %}
+{% extends "base.html" %}
+
+{% block title %}LinkSentry AI — Analysis Result{% endblock %}
+{% block page_section %}URL INSPECTION{% endblock %}
+{% block page_title %}Analysis Result{% endblock %}
+{% block page_subtitle %}Review the model signal and the features behind it.{% endblock %}
+{% block page_class %}result-page{% endblock %}
+{% block content %}
+<div class="result-card">
+            <div class="url-display">{{ url }}</div>
+
+            <div class="verdict">
+                <div class="verdict-main">
+                    <span class="verdict-label">Prediction</span>
+                    <span class="verdict-value {% if result.prediction == 'phishing' %}verdict-phishing{% else %}verdict-legitimate{% endif %}">
+                        {{ result.prediction|upper }}
+                    </span>
+                </div>
+                <span class="band-badge band-{{ result.band }}">
+                    {{ result.band.replace('_', ' ')|title }}
+                </span>
+            </div>
+
+            {% if result.band == 'suspicious' %}
+            <p class="band-note">
+                The score is inside the model's transition window
+                ({{ "%.2f"|format(model_low) }}–{{ "%.2f"|format(model_high) }}).
+                The binary prediction remains <strong>{{ result.prediction }}</strong>;
+                the band is not a third verdict.
+            </p>
+            {% endif %}
+
+            <div class="score-bar">
+                <div class="score-header">
+                    <span>Model Score</span>
+                    <span>{{ "%.4f"|format(result.model_score) }}</span>
+                </div>
+                <div class="score-bar-bg">
+                    <div class="score-bar-fill score-fill-{{ result.prediction }}" style="width: {{ result.model_score * 100 }}%"></div>
+                </div>
+                <div class="threshold-markers">
+                    <span>0.0</span>
+                    <span>Threshold: {{ "%.2f"|format(result.threshold) }}</span>
+                    <span>1.0</span>
+                </div>
+            </div>
+
+            <div class="details-grid">
+                <div class="detail-item">
+                    <span class="detail-label">Inference Latency</span>
+                    <span class="detail-value">{{ latency_ms }} ms</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Model Version</span>
+                    <span class="detail-value">{{ result.model_version }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Band</span>
+                    <span class="detail-value">{{ result.band }}</span>
+                </div>
+            </div>
+
+            {% if result.top_contributing_features %}
+            <div class="features-section">
+                <h2>Top Contributing Features</h2>
+                <table class="features-table">
+                    <thead>
+                        <tr>
+                            <th>Feature</th>
+                            <th>Contribution</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for feat in result.top_contributing_features %}
+                        <tr>
+                            <td>{{ feat.feature }}</td>
+                            <td class="{% if feat.contribution > 0 %}contrib-positive{% else %}contrib-negative{% endif %}">
+                                {{ "%+.4f"|format(feat.contribution) }}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+
+            {% if explanation %}
+            <div class="features-section">
+                <h2>AI Explanation</h2>
+                <div class="explanation-card">
+                    {% if explanation.status == "complete" %}
+                    <div class="explanation-content">
+                        {{ explanation.text }}
+                    </div>
+                    <div class="explanation-meta">
+                        <span class="detail-label">Provider: {{ explanation.provider }} ({{ explanation.model }})</span>
+                    </div>
+                    {% elif explanation.status == "unavailable" %}
+                    <div class="explanation-unavailable">
+                        <p>AI explanation unavailable: {{ explanation.error or "Provider temporarily unavailable" }}</p>
+                    </div>
+                    {% else %}
+                    <div class="explanation-failed">
+                        <p>AI explanation failed: {{ explanation.error or "Unknown error" }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="actions">
+            <a href="/" class="btn btn-primary">Analyze Another</a>
+            <a href="/history" class="btn btn-secondary">View History</a>
+        </div>
+{% endblock %}

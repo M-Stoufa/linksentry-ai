@@ -1,0 +1,20 @@
+{
+  "seed": 42,
+  "n_folds": 20,
+  "train_folds": 14,
+  "validation_folds": 3,
+  "test_folds": 3,
+  "regularization_c": 1.0,
+  "max_iterations": 1000,
+  "rf_n_estimators": 200,
+  "rf_max_depth": null,
+  "rf_min_samples_leaf": 1,
+  "rf_n_jobs": -1,
+  "maximum_rows": 1000000,
+  "maximum_dataset_bytes": 500000000,
+  "special_group": "weeblysite.com",
+  "lr_tolerance": 0.01,
+  "roc_tolerance": 0.005,
+  "target_precision": 0.9,
+  "min_band_support": 20
+}

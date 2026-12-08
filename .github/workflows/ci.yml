@@ -1,0 +1,29 @@
+name: CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: |
+            requirements.lock
+            build-requirements.txt
+      - run: python -m pip install --disable-pip-version-check --require-hashes -r build-requirements.txt
+      - run: python -m pip install --disable-pip-version-check --require-hashes -r requirements.lock
+      - run: python -m pip install --disable-pip-version-check --no-deps --no-build-isolation -e .
+      - run: python -m pip check
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: mypy src
+      - run: pytest -q tests/unit tests/integration tests/security
+      - run: bandit -q -r src
+      - run: pip-audit --requirement requirements.lock
+      - run: pip-audit --requirement requirements-prod.lock

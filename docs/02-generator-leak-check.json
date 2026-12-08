@@ -1,0 +1,293 @@
+{
+  "conflicting_group_examples": {
+    "arubabusiness.it": {
+      "legitimate": 4,
+      "phishing": 4
+    },
+    "bu.ac.th": {
+      "legitimate": 4,
+      "phishing": 3
+    },
+    "cli.re": {
+      "legitimate": 4,
+      "phishing": 9
+    },
+    "filebase.io": {
+      "legitimate": 4,
+      "phishing": 2
+    },
+    "fondationorange.com": {
+      "legitimate": 10,
+      "phishing": 1
+    },
+    "godaddy.com": {
+      "legitimate": 4,
+      "phishing": 2
+    },
+    "hyperphp.com": {
+      "legitimate": 4,
+      "phishing": 4
+    },
+    "sumbarprov.go.id": {
+      "legitimate": 4,
+      "phishing": 1
+    },
+    "yourwebsitespace.com": {
+      "legitimate": 4,
+      "phishing": 1
+    },
+    "ziflow.io": {
+      "legitimate": 4,
+      "phishing": 1
+    }
+  },
+  "conflicting_groups": 104,
+  "dataset": "data/raw/combined_dataset_v5.csv",
+  "dataset_rows": 518887,
+  "exact_overlap": {
+    "train_test": 0,
+    "train_validation": 0,
+    "validation_test": 0
+  },
+  "group_overlap": {
+    "train_test": 0,
+    "train_validation": 0,
+    "validation_test": 0
+  },
+  "model": "models/model_v6.joblib",
+  "model_version": "6.0.0",
+  "seen_metrics": {
+    "coarse_legitimate_seen": {
+      "correct": 51239,
+      "error_rate": 0.031966,
+      "mean_score": 0.072581,
+      "rows": 52931
+    },
+    "coarse_legitimate_unseen": {
+      "correct": 3435,
+      "error_rate": 0.001453,
+      "mean_score": 0.013076,
+      "rows": 3440
+    },
+    "coarse_phishing_seen": {
+      "correct": 17112,
+      "error_rate": 0.132779,
+      "mean_score": 0.859699,
+      "rows": 19732
+    },
+    "coarse_phishing_unseen": {
+      "correct": 1515,
+      "error_rate": 0.067692,
+      "mean_score": 0.916592,
+      "rows": 1625
+    },
+    "fine_legitimate_seen": {
+      "correct": 34915,
+      "error_rate": 0.028195,
+      "mean_score": 0.062747,
+      "rows": 35928
+    },
+    "fine_legitimate_unseen": {
+      "correct": 19759,
+      "error_rate": 0.033459,
+      "mean_score": 0.07985,
+      "rows": 20443
+    },
+    "fine_phishing_seen": {
+      "correct": 8983,
+      "error_rate": 0.120262,
+      "mean_score": 0.871431,
+      "rows": 10211
+    },
+    "fine_phishing_unseen": {
+      "correct": 9644,
+      "error_rate": 0.134757,
+      "mean_score": 0.857246,
+      "rows": 11146
+    }
+  },
+  "split": {
+    "class_counts": {
+      "test": {
+        "legitimate": 56368,
+        "phishing": 21356
+      },
+      "train": {
+        "legitimate": 263062,
+        "phishing": 100373
+      },
+      "validation": {
+        "legitimate": 56371,
+        "phishing": 21357
+      }
+    },
+    "class_ratios": {
+      "test": 0.274767,
+      "train": 0.276179,
+      "validation": 0.274766
+    },
+    "fold_sizes": [
+      25909,
+      25905,
+      25905,
+      25907,
+      25905,
+      25916,
+      25910,
+      25905,
+      25904,
+      25907,
+      25905,
+      25916,
+      25908,
+      25904,
+      25904,
+      25912,
+      25912,
+      25904,
+      25916,
+      25904
+    ],
+    "group_counts": {
+      "test": 21725,
+      "train": 97716,
+      "validation": 21726
+    },
+    "group_overlap": 0,
+    "rows": {
+      "test": 77724,
+      "train": 363435,
+      "validation": 77728
+    },
+    "special_group_rows": 729
+  },
+  "template_coverage": {
+    "coarse_seen_share_validation": 0.934837,
+    "coarse_seen_share_validation_benign": 0.938976,
+    "fine_seen_share_validation": 0.593596,
+    "fine_seen_share_validation_benign": 0.637349
+  },
+  "threshold": 0.58,
+  "top_benign_only_tokens": [
+    {
+      "benign_rows": 6429,
+      "benign_share": 1.0,
+      "phishing_rows": 0,
+      "token": "author"
+    },
+    {
+      "benign_rows": 5277,
+      "benign_share": 1.0,
+      "phishing_rows": 0,
+      "token": "?limit"
+    },
+    {
+      "benign_rows": 5243,
+      "benign_share": 1.0,
+      "phishing_rows": 0,
+      "token": "?commit"
+    },
+    {
+      "benign_rows": 5231,
+      "benign_share": 1.0,
+      "phishing_rows": 0,
+      "token": "?format"
+    },
+    {
+      "benign_rows": 5225,
+      "benign_share": 1.0,
+      "phishing_rows": 0,
+      "token": "?build"
+    },
+    {
+      "benign_rows": 5170,
+      "benign_share": 1.0,
+      "phishing_rows": 0,
+      "token": "?offset"
+    },
+    {
+      "benign_rows": 5136,
+      "benign_share": 1.0,
+      "phishing_rows": 0,
+      "token": "?filter"
+    },
+    {
+      "benign_rows": 5038,
+      "benign_share": 1.0,
+      "phishing_rows": 0,
+      "token": "?sort"
+    },
+    {
+      "benign_rows": 5028,
+      "benign_share": 1.0,
+      "phishing_rows": 0,
+      "token": "?author"
+    },
+    {
+      "benign_rows": 3413,
+      "benign_share": 1.0,
+      "phishing_rows": 0,
+      "token": "chunk"
+    },
+    {
+      "benign_rows": 2964,
+      "benign_share": 1.0,
+      "phishing_rows": 0,
+      "token": "exports"
+    },
+    {
+      "benign_rows": 2923,
+      "benign_share": 1.0,
+      "phishing_rows": 0,
+      "token": "permissions"
+    },
+    {
+      "benign_rows": 2892,
+      "benign_share": 1.0,
+      "phishing_rows": 0,
+      "token": "audit"
+    },
+    {
+      "benign_rows": 2886,
+      "benign_share": 1.0,
+      "phishing_rows": 0,
+      "token": "roles"
+    },
+    {
+      "benign_rows": 2886,
+      "benign_share": 1.0,
+      "phishing_rows": 0,
+      "token": "metrics"
+    },
+    {
+      "benign_rows": 2847,
+      "benign_share": 1.0,
+      "phishing_rows": 0,
+      "token": "discussion"
+    },
+    {
+      "benign_rows": 2843,
+      "benign_share": 1.0,
+      "phishing_rows": 0,
+      "token": "graphql"
+    },
+    {
+      "benign_rows": 2826,
+      "benign_share": 1.0,
+      "phishing_rows": 0,
+      "token": "tutorial"
+    },
+    {
+      "benign_rows": 2807,
+      "benign_share": 1.0,
+      "phishing_rows": 0,
+      "token": "careers"
+    },
+    {
+      "benign_rows": 2803,
+      "benign_share": 1.0,
+      "phishing_rows": 0,
+      "token": "pricing"
+    }
+  ]
+}

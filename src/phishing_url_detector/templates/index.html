@@ -1,0 +1,85 @@
+{% set active_page = "analyze" %}
+{% extends "base.html" %}
+
+{% block title %}LinkSentry AI — Analyze URL{% endblock %}
+{% block page_section %}URL INSPECTION{% endblock %}
+{% block page_title %}Analyze URL{% endblock %}
+{% block page_subtitle %}Inspect a link before you trust it.{% endblock %}
+{% block page_class %}analyze-page{% endblock %}
+{% block content %}
+<section class="scan-intro" aria-labelledby="scan-title">
+            <div>
+                <p class="hero-kicker">LINK SECURITY WORKSPACE</p>
+                <h2 id="scan-title">Check the link before you trust it.</h2>
+                <p class="intro-copy">LinkSentry evaluates the URL text with a lexical machine-learning model. It does not open or fetch the destination.</p>
+                <div class="inspection-note">
+                    <strong>A signal, not a guarantee</strong>
+                    Treat uncertain results with care. A legitimate-looking URL can still lead to harmful content.
+                </div>
+            </div>
+            <div class="hero-visual" aria-hidden="true">
+                <div class="hero-grid"></div>
+                <div class="orbit"></div>
+                <div class="orbit orbit-two"></div>
+                <div class="shield-stage">
+                    <svg class="shield-icon" viewBox="0 0 120 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M60 7L105 24V62C105 91 87 116 60 132C33 116 15 91 15 62V24L60 7Z" fill="url(#shieldFill)" stroke="#8FF5E4" stroke-width="3"/>
+                        <path d="M39 69L53 83L82 52" stroke="#D8FFF7" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+                        <defs><linearGradient id="shieldFill" x1="20" y1="15" x2="95" y2="130" gradientUnits="userSpaceOnUse"><stop stop-color="#45E2D0" stop-opacity=".48"/><stop offset="1" stop-color="#2269A1" stop-opacity=".2"/></linearGradient></defs>
+                    </svg>
+                </div>
+                <div class="floating-chip chip-top"><span>17 features<small>URL characteristics</small></span></div>
+                <div class="floating-chip chip-bottom"><span>Private by design<small>Destination not fetched</small></span></div>
+            </div>
+        </section>
+
+        <div class="form-card">
+            {% if error %}
+            <div class="error">{{ error }}</div>
+            {% endif %}
+            <form method="post" action="/predict">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <div class="form-group">
+                    <label for="url">Enter URL to analyze</label>
+                    <input
+                        type="url"
+                        id="url"
+                        name="url"
+                        placeholder="https://example.com/path?query=value"
+                        required
+                        autocomplete="off"
+                    >
+                </div>
+                <button type="submit">Analyze</button>
+            </form>
+        </div>
+
+        {% if model %}
+        <div class="model-info">
+            <h2>Active Model</h2>
+            <div class="model-grid">
+                <div class="model-field">
+                    <label>Version</label>
+                    <span>{{ model.version }}</span>
+                </div>
+                <div class="model-field">
+                    <label>Algorithm</label>
+                    <span>{{ model.algorithm }}</span>
+                </div>
+                <div class="model-field">
+                    <label>Threshold</label>
+                    <span>{{ "%.2f"|format(model.threshold) }}</span>
+                </div>
+                <div class="model-field">
+                    <label>Bands</label>
+                    <span>
+                        <span class="band-indicator band-likely_legitimate">< {{ "%.2f"|format(model.low_band) }}</span>
+                        <span class="band-indicator band-suspicious">{{ "%.2f"|format(model.low_band) }}–{{ "%.2f"|format(model.high_band) }}</span>
+                        <span class="band-indicator band-likely_phishing">&ge; {{ "%.2f"|format(model.high_band) }}</span>
+                    </span>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+{% endblock %}

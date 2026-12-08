@@ -1,0 +1,13 @@
+[Unit]
+Description=Daily LinkSentry AI SQLite backup
+Documentation=file:/srv/home-lab/projects/linksentry/docs/06-runbook.md
+
+[Timer]
+OnCalendar=*-*-* 04:15:00 UTC
+Persistent=true
+RandomizedDelaySec=10min
+AccuracySec=1min
+Unit=linksentry-backup.service
+
+[Install]
+WantedBy=timers.target

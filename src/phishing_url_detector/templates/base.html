@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#09131f">
+    <title>{% block title %}LinkSentry AI{% endblock %}</title>
+    <style>
+{% include "brand_system.html" %}
+    </style>
+</head>
+<body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    {% set current_page = active_page|default('analyze') %}
+    <div class="app-shell">
+        <aside class="sidebar" aria-label="LinkSentry navigation">
+            <a class="brand-lockup" href="/" aria-label="LinkSentry AI home">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 48 48" fill="none"><path d="M24 4 41 11v13c0 10.8-6.6 18-17 21C13.6 42 7 34.8 7 24V11L24 4Z" fill="url(#brandGradient)" stroke="#7AF0DD" stroke-width="1.5"/><path d="m16 24 5.5 5.5L32 18" stroke="#E8FFFA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><defs><linearGradient id="brandGradient" x1="8" y1="5" x2="41" y2="42" gradientUnits="userSpaceOnUse"><stop stop-color="#46DCCB" stop-opacity=".6"/><stop offset="1" stop-color="#3677B9" stop-opacity=".2"/></linearGradient></defs></svg>
+                </span>
+                <span class="brand-name">LinkSentry <small>AI SECURITY</small></span>
+            </a>
+
+            <div class="sidebar-caption">WORKSPACE</div>
+            <nav class="side-nav" aria-label="Main navigation">
+                <a href="/" class="side-link{% if current_page == 'analyze' %} is-active{% endif %}"{% if current_page == 'analyze' %} aria-current="page"{% endif %}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4 4M8 11h5M10.5 8.5v5"/></svg><span>Analyze URL</span><span class="side-key">01</span>
+                </a>
+                <a href="/dashboard" class="side-link{% if current_page == 'dashboard' %} is-active{% endif %}"{% if current_page == 'dashboard' %} aria-current="page"{% endif %}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="11" width="7" height="10" rx="1.5"/><rect x="3" y="14" width="8" height="7" rx="1.5"/></svg><span>Dashboard</span><span class="side-key">02</span>
+                </a>
+                <a href="/performance" class="side-link{% if current_page == 'performance' %} is-active{% endif %}"{% if current_page == 'performance' %} aria-current="page"{% endif %}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h17M7 15l4-4 3 2 6-7"/><path d="M16 6h4v4"/></svg><span>Performance</span><span class="side-key">03</span>
+                </a>
+                <a href="/about" class="side-link{% if current_page == 'methodology' %} is-active{% endif %}"{% if current_page == 'methodology' %} aria-current="page"{% endif %}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H20v17H7.5A2.5 2.5 0 0 0 5 21.5v-17Z"/><path d="M5 5h12M9 8h7M9 12h7M9 16h5"/></svg><span>Methodology</span><span class="side-key">04</span>
+                </a>
+                <a href="/history" class="side-link{% if current_page == 'history' %} is-active{% endif %}"{% if current_page == 'history' %} aria-current="page"{% endif %}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V3m0 4h4M4.8 7.2A8 8 0 1 1 4 12"/><path d="M12 7v5l3 2"/></svg><span>History</span><span class="side-key">05</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-spacer"></div>
+            <section class="privacy-card" aria-label="Privacy note">
+                <span class="privacy-orb" aria-hidden="true"></span>
+                <span class="privacy-label">PRIVATE INSPECTION</span>
+                <p>Links are analyzed as text. The destination is never opened or fetched.</p>
+            </section>
+            <div class="sidebar-version"><span class="live-dot"></span> LinkSentry AI <span>v{{ version }}</span></div>
+        </aside>
+
+        <div class="main-shell">
+            <header class="topbar">
+                <div class="page-heading">
+                    <div class="breadcrumb"><span>LINKSENTRY</span><span class="crumb-slash">/</span><span>{% block page_section %}WORKSPACE{% endblock %}</span></div>
+                    <h1>{% block page_title %}Analyze URL{% endblock %}</h1>
+                    <p>{% block page_subtitle %}Inspect a URL using lexical machine learning.{% endblock %}</p>
+                </div>
+                <div class="topbar-badge"><span class="live-dot"></span><span>LOCAL ANALYSIS</span></div>
+            </header>
+
+            <main id="main-content" class="page-content {% block page_class %}{% endblock %}">
+                {% block content %}{% endblock %}
+            </main>
+
+            <footer class="app-footer">
+                <span>LinkSentry AI</span><span>Lexical phishing detection · No destination fetch</span>
+                <nav aria-label="System status"><a href="/health">Health</a><a href="/ready">Readiness</a><a href="/version">Version</a></nav>
+            </footer>
+        </div>
+    </div>
+</body>
+</html>

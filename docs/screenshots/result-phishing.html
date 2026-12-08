@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analysis Result - LinkSentry AI</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #0d0d0d;
+            --fg: #e8e8e8;
+            --muted: #7a7a7a;
+            --accent: #00d4aa;
+            --accent-dim: #00a386;
+            --card: #1a1a1a;
+            --border: #333333;
+            --danger: #ff4757;
+            --warning: #ffa502;
+            --success: #2ed573;
+            --input-bg: #141414;
+            --focus: #00d4aa;
+        }
+
+        @media (prefers-color-scheme: light) {
+            :root {
+                --bg: #f8f9fa;
+                --fg: #1a1a2e;
+                --muted: #6c757d;
+                --accent: #00b894;
+                --accent-dim: #00a080;
+                --card: #ffffff;
+                --border: #dee2e6;
+                --danger: #e74c3c;
+                --warning: #f39c12;
+                --success: #27ae60;
+                --input-bg: #ffffff;
+                --focus: #00b894;
+            }
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: var(--bg);
+            color: var(--fg);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 1rem;
+        }
+
+        .result-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .url-display {
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            font-family: 'SF Mono', Monaco, monospace;
+            font-size: 0.9rem;
+            word-break: break-all;
+            color: var(--fg);
+        }
+
+        .verdict {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+
+        .verdict-main {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .verdict-label {
+            font-size: 0.75rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .verdict-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .verdict-phishing { color: var(--danger); }
+        .verdict-legitimate { color: var(--success); }
+
+        .band-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .band-note {
+            margin: -0.75rem 0 1.5rem;
+            padding: 0.75rem 1rem;
+            border-left: 3px solid var(--warning);
+            background: rgba(255, 165, 2, 0.08);
+            color: var(--muted);
+            font-size: 0.85rem;
+        }
+
+        .band-note strong {
+            color: var(--fg);
+        }
+
+        .band-likely_legitimate { background: rgba(46, 213, 115, 0.15); color: var(--success); border: 1px solid rgba(46, 213, 115, 0.3); }
+        .band-suspicious { background: rgba(255, 165, 2, 0.15); color: var(--warning); border: 1px solid rgba(255, 165, 2, 0.3); }
+        .band-likely_phishing { background: rgba(255, 71, 87, 0.15); color: var(--danger); border: 1px solid rgba(255, 71, 87, 0.3); }
+
+        .score-bar {
+            margin-bottom: 1.5rem;
+        }
+
+        .score-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .score-bar-bg {
+            height: 8px;
+            background: var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .score-bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .score-fill-phishing { background: linear-gradient(90deg, var(--success), var(--warning), var(--danger)); }
+        .score-fill-legitimate { background: linear-gradient(90deg, var(--danger), var(--warning), var(--success)); }
+
+        .threshold-markers {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 0.5rem;
+            font-size: 0.7rem;
+            color: var(--muted);
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .detail-label {
+            font-size: 0.7rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .detail-value {
+            font-family: 'SF Mono', Monaco, monospace;
+            font-size: 1rem;
+        }
+
+        .features-section {
+            margin-top: 2rem;
+        }
+
+        .features-section h2 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 1rem;
+        }
+
+        .features-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        .features-table th,
+        .features-table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .features-table th {
+            color: var(--muted);
+            font-weight: 500;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .features-table td:last-child {
+            font-family: 'SF Mono', Monaco, monospace;
+            text-align: right;
+        }
+
+        .contrib-positive { color: var(--danger); }
+        .contrib-negative { color: var(--success); }
+
+        .explanation-card {
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.5rem;
+        }
+
+        .explanation-content {
+            white-space: pre-wrap;
+            line-height: 1.7;
+        }
+
+        .explanation-meta {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+
+        .explanation-unavailable,
+        .explanation-failed {
+            color: var(--muted);
+            font-style: italic;
+        }
+
+        .explanation-failed {
+            color: var(--danger);
+        }
+
+        .actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            text-decoration: none;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover { opacity: 0.85; }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #0d0d0d;
+        }
+
+        .btn-secondary {
+            background: var(--card);
+            border: 1px solid var(--border);
+            color: var(--fg);
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--muted);
+            font-size: 0.85rem;
+        }
+
+        @media (max-width: 600px) {
+            .container { padding: 1rem; }
+            .result-card { padding: 1.5rem; }
+            .verdict { flex-direction: column; align-items: flex-start; }
+            .actions { flex-direction: column; }
+            .btn { text-align: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Analysis Result</h1>
+            <p class="subtitle">LinkSentry AI — Phishing URL Detector</p>
+        </header>
+
+        <div class="result-card">
+            <div class="url-display">http://paypal-account-verify.example.com/login/secure?session=8f2c1d&amp;user=demo</div>
+
+            <div class="verdict">
+                <div class="verdict-main">
+                    <span class="verdict-label">Prediction</span>
+                    <span class="verdict-value verdict-phishing">
+                        PHISHING
+                    </span>
+                </div>
+                <span class="band-badge band-likely_phishing">
+                    Likely Phishing
+                </span>
+            </div>
+
+
+
+            <div class="score-bar">
+                <div class="score-header">
+                    <span>Model Score</span>
+                    <span>0.9400</span>
+                </div>
+                <div class="score-bar-bg">
+                    <div class="score-bar-fill score-fill-phishing" style="width: 94.0%"></div>
+                </div>
+                <div class="threshold-markers">
+                    <span>0.0</span>
+                    <span>Threshold: 0.58</span>
+                    <span>1.0</span>
+                </div>
+            </div>
+
+            <div class="details-grid">
+                <div class="detail-item">
+                    <span class="detail-label">Inference Latency</span>
+                    <span class="detail-value">14 ms</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Model Version</span>
+                    <span class="detail-value">6.0.0</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Band</span>
+                    <span class="detail-value">likely_phishing</span>
+                </div>
+            </div>
+
+
+
+
+            <div class="features-section">
+                <h2>AI Explanation</h2>
+                <div class="explanation-card">
+
+                    <div class="explanation-content">
+                        The machine learning model classifies this URL as likely_phishing with a score of 0.940 primarily due to a high concentration of suspicious keywords, a long hostname with multiple hyphens, and the lack of HTTPS encryption. This prediction is based strictly on statistical patterns extracted from the URL structure and does not incorporate live website content or external reputation data. Because automated classifiers rely on pattern recognition, there is always a possibility of false positives or false negatives. To stay safe, you should avoid entering credentials, downloading files, or interacting with the page until its legitimacy has been independently verified.
+                    </div>
+                    <div class="explanation-meta">
+                        <span class="detail-label">Provider: google (gemini-3.5-flash-lite)</span>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+        <div class="actions">
+            <a href="/" class="btn btn-primary">Analyze Another</a>
+            <a href="/history" class="btn btn-secondary">View History</a>
+        </div>
+
+        <footer>
+            <p>LinkSentry AI v1.0.0 — Lexical ML phishing detection. No network requests are made for analyzed URLs.</p>
+        </footer>
+    </div>
+</body>
+</html>

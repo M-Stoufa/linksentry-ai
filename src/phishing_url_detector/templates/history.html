@@ -1,0 +1,70 @@
+{% set active_page = "history" %}
+{% extends "base.html" %}
+
+{% block title %}LinkSentry AI — Prediction History{% endblock %}
+{% block page_section %}RECENT ANALYSIS{% endblock %}
+{% block page_title %}Prediction History{% endblock %}
+{% block page_subtitle %}Previously analyzed URLs, stored in redacted form.{% endblock %}
+{% block page_class %}history-page{% endblock %}
+{% block content %}
+<div class="stats">
+                <div class="stat-item">
+                    <span class="stat-label">Total Predictions</span>
+                    <span class="stat-value">{{ stats.get('total', 0) }}</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Phishing</span>
+                    <span class="stat-value stat-danger">{{ stats.get('phishing_count') or 0 }}</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Legitimate</span>
+                    <span class="stat-value stat-success">{{ stats.get('legitimate_count') or 0 }}</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Avg Latency</span>
+                    <span class="stat-value">{{ "%.1f"|format(stats.get('avg_latency_ms') or 0) }} ms</span>
+                </div>
+            </div>
+<div class="table-card">
+            {% if predictions %}
+            <div class="table-scroll" role="region" aria-label="Prediction history table" tabindex="0">
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>URL (Redacted)</th>
+                        <th>Domain</th>
+                        <th>Prediction</th>
+                        <th>Band</th>
+                        <th>Score</th>
+                        <th>Latency</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for pred in predictions %}
+                    <tr>
+                        <td>{{ pred.created_at | datetime }}</td>
+                        <td class="url-cell" title="{{ pred.url_redacted }}">{{ pred.url_redacted }}</td>
+                        <td>{{ pred.registrable_domain or '-' }}</td>
+                        <td><span class="prediction-badge prediction-{{ pred.prediction }}">{{ pred.prediction }}</span></td>
+                        <td><span class="band-badge band-{{ pred.band }}">{{ pred.band }}</span></td>
+                        <td class="score-value">{{ "%.4f"|format(pred.model_score) }}</td>
+                        <td class="latency-value">{{ pred.latency_ms }} ms</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <h2>No predictions yet</h2>
+                <p>Analyze a URL to see it appear here.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="actions">
+            <a href="/" class="btn btn-primary">Analyze URL</a>
+            <a href="/version" class="btn btn-secondary">API Info</a>
+        </div>
+{% endblock %}

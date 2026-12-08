@@ -1,0 +1,2 @@
+# Keep Jinja HTML templates LF-only across Windows and Unix checkouts.
+src/phishing_url_detector/templates/*.html text eol=lf

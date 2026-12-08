@@ -1,0 +1,185 @@
+{
+  "accuracy": 0.715152,
+  "balanced_accuracy": 0.718984,
+  "by_actual": {
+    "legitimate": {
+      "accuracy": 0.6914893617021277,
+      "ci_high": 0.775799054541026,
+      "ci_low": 0.592143129006893,
+      "correct": 65,
+      "rows": 94
+    },
+    "phishing": {
+      "accuracy": 0.7464788732394366,
+      "ci_high": 0.8331944883681289,
+      "ci_low": 0.63446074646439,
+      "correct": 53,
+      "rows": 71
+    }
+  },
+  "by_origin": {
+    "expanded": {
+      "accuracy": 0.688,
+      "ci_high": 0.7625911677057398,
+      "ci_low": 0.6021982442599294,
+      "correct": 86,
+      "rows": 125
+    },
+    "original": {
+      "accuracy": 0.8,
+      "ci_high": 0.895000102745623,
+      "ci_low": 0.652426936536005,
+      "correct": 32,
+      "rows": 40
+    }
+  },
+  "categories": {
+    "constructed_phishing": {
+      "accuracy": 0.75,
+      "ci_high": 0.8981793250878696,
+      "ci_low": 0.5050168346449122,
+      "correct": 12,
+      "rows": 16
+    },
+    "legit_asset_file": {
+      "accuracy": 0.25,
+      "ci_high": 0.6993581574175981,
+      "ci_low": 0.04558726080970055,
+      "correct": 1,
+      "rows": 4
+    },
+    "legit_deep_link": {
+      "accuracy": 0.6333333333333333,
+      "ci_high": 0.7812607919389929,
+      "ci_low": 0.4551356365479487,
+      "correct": 19,
+      "rows": 30
+    },
+    "legit_encoded": {
+      "accuracy": 0.0,
+      "ci_high": 0.6576197724933469,
+      "ci_low": 0.0,
+      "correct": 0,
+      "rows": 2
+    },
+    "legit_http": {
+      "accuracy": 0.4,
+      "ci_high": 0.769275718723987,
+      "ci_low": 0.11762077423264783,
+      "correct": 2,
+      "rows": 5
+    },
+    "legit_idn": {
+      "accuracy": 1.0,
+      "ci_high": 1.0,
+      "ci_low": 0.34238022750665303,
+      "correct": 2,
+      "rows": 2
+    },
+    "legit_ip_host": {
+      "accuracy": 0.3333333333333333,
+      "ci_high": 0.7923403991979522,
+      "ci_low": 0.06149194472039621,
+      "correct": 1,
+      "rows": 3
+    },
+    "legit_long_query": {
+      "accuracy": 0.75,
+      "ci_high": 0.9110583316059453,
+      "ci_low": 0.46769466506643426,
+      "correct": 9,
+      "rows": 12
+    },
+    "legit_no_www": {
+      "accuracy": 0.9230769230769231,
+      "ci_high": 0.9862895787574435,
+      "ci_low": 0.6668604907890041,
+      "correct": 12,
+      "rows": 13
+    },
+    "legit_port": {
+      "accuracy": 1.0,
+      "ci_high": 1.0,
+      "ci_low": 0.5101091635454027,
+      "correct": 4,
+      "rows": 4
+    },
+    "legit_subdomain": {
+      "accuracy": 0.5555555555555556,
+      "ci_high": 0.8112214789023355,
+      "ci_low": 0.26665129349549305,
+      "correct": 5,
+      "rows": 9
+    },
+    "legit_www_no_path": {
+      "accuracy": 1.0,
+      "ci_high": 0.9999999999999999,
+      "ci_low": 0.7224672001371107,
+      "correct": 10,
+      "rows": 10
+    },
+    "phish_encoded": {
+      "accuracy": 0.75,
+      "ci_high": 0.9544127391902995,
+      "ci_low": 0.30064184258240184,
+      "correct": 3,
+      "rows": 4
+    },
+    "phish_free_host": {
+      "accuracy": 1.0,
+      "ci_high": 1.0,
+      "ci_low": 0.6096657120978346,
+      "correct": 6,
+      "rows": 6
+    },
+    "phish_ip_host": {
+      "accuracy": 1.0,
+      "ci_high": 1.0,
+      "ci_low": 0.6096657120978346,
+      "correct": 6,
+      "rows": 6
+    },
+    "phish_long_host": {
+      "accuracy": 1.0,
+      "ci_high": 0.9999999999999999,
+      "ci_low": 0.7224672001371107,
+      "correct": 10,
+      "rows": 10
+    },
+    "phish_many_hyphens": {
+      "accuracy": 1.0,
+      "ci_high": 1.0,
+      "ci_low": 0.6456695649333126,
+      "correct": 7,
+      "rows": 7
+    },
+    "phish_path_keywords": {
+      "accuracy": 0.5454545454545454,
+      "ci_high": 0.7872872837754024,
+      "ci_low": 0.280091537409322,
+      "correct": 6,
+      "rows": 11
+    },
+    "phish_punycode": {
+      "accuracy": 0.4,
+      "ci_high": 0.769275718723987,
+      "ci_low": 0.11762077423264783,
+      "correct": 2,
+      "rows": 5
+    },
+    "phish_suspicious_tld": {
+      "accuracy": 0.16666666666666666,
+      "ci_high": 0.5635028221864702,
+      "ci_low": 0.030053369748306635,
+      "correct": 1,
+      "rows": 6
+    }
+  },
+  "ci_high": 0.778511,
+  "ci_low": 0.642001,
+  "constant_legitimate": 0.569697,
+  "constant_phishing": 0.430303,
+  "correct": 118,
+  "misclassifications": 47,
+  "rows": 165
+}

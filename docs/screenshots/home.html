@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LinkSentry AI - Phishing URL Detector</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #0d0d0d;
+            --fg: #e8e8e8;
+            --muted: #7a7a7a;
+            --accent: #00d4aa;
+            --accent-dim: #00a386;
+            --card: #1a1a1a;
+            --border: #333333;
+            --danger: #ff4757;
+            --warning: #ffa502;
+            --success: #2ed573;
+            --input-bg: #141414;
+            --focus: #00d4aa;
+        }
+
+        @media (prefers-color-scheme: light) {
+            :root {
+                --bg: #f8f9fa;
+                --fg: #1a1a2e;
+                --muted: #6c757d;
+                --accent: #00b894;
+                --accent-dim: #00a080;
+                --card: #ffffff;
+                --border: #dee2e6;
+                --danger: #e74c3c;
+                --warning: #f39c12;
+                --success: #27ae60;
+                --input-bg: #ffffff;
+                --focus: #00b894;
+            }
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: var(--bg);
+            color: var(--fg);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 1.1rem;
+        }
+
+        .version-badge {
+            display: inline-block;
+            margin-top: 1rem;
+            padding: 0.25rem 0.75rem;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 9999px;
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+
+        .model-info {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .model-info h2 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 1rem;
+        }
+
+        .model-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+
+        .model-field {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .model-field label {
+            font-size: 0.75rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .model-field span {
+            font-family: 'SF Mono', Monaco, monospace;
+            font-size: 0.9rem;
+        }
+
+        .band-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .band-likely_legitimate { background: rgba(46, 213, 115, 0.15); color: var(--success); }
+        .band-suspicious { background: rgba(255, 165, 2, 0.15); color: var(--warning); }
+        .band-likely_phishing { background: rgba(255, 71, 87, 0.15); color: var(--danger); }
+
+        .form-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: var(--fg);
+        }
+
+        input[type="url"] {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--fg);
+            font-size: 1rem;
+            font-family: inherit;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input[type="url"]:focus {
+            outline: none;
+            border-color: var(--focus);
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 20%, transparent);
+        }
+
+        input[type="url"]::placeholder {
+            color: var(--muted);
+        }
+
+        button[type="submit"] {
+            width: 100%;
+            padding: 1rem;
+            background: var(--accent);
+            color: #0d0d0d;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        button[type="submit"]:hover {
+            background: var(--accent-dim);
+        }
+
+        button[type="submit"]:active {
+            transform: scale(0.98);
+        }
+
+        button[type="submit"]:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .error {
+            background: rgba(255, 71, 87, 0.1);
+            border: 1px solid var(--danger);
+            color: var(--danger);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .nav-links a {
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent);
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--muted);
+            font-size: 0.85rem;
+        }
+
+        @media (max-width: 600px) {
+            .container { padding: 1rem; }
+            h1 { font-size: 2rem; }
+            .form-card { padding: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>LinkSentry AI</h1>
+            <p class="subtitle">Phishing URL Detector</p>
+            <span class="version-badge">v1.0.0</span>
+        </header>
+
+
+        <div class="model-info">
+            <h2>Active Model</h2>
+            <div class="model-grid">
+                <div class="model-field">
+                    <label>Version</label>
+                    <span>6.0.0</span>
+                </div>
+                <div class="model-field">
+                    <label>Algorithm</label>
+                    <span>Random Forest</span>
+                </div>
+                <div class="model-field">
+                    <label>Threshold</label>
+                    <span>0.58</span>
+                </div>
+                <div class="model-field">
+                    <label>Bands</label>
+                    <span>
+                        <span class="band-indicator band-likely_legitimate">< 0.57</span>
+                        <span class="band-indicator band-suspicious">0.57–0.59</span>
+                        <span class="band-indicator band-likely_phishing">&ge; 0.59</span>
+                    </span>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="form-card">
+
+
+            <form method="post" action="/predict">
+                <div class="form-group">
+                    <label for="url">Enter URL to analyze</label>
+                    <input
+                        type="url"
+                        id="url"
+                        name="url"
+                        placeholder="https://example.com/path?query=value"
+                        required
+                        autocomplete="off"
+                    >
+                </div>
+                <button type="submit">Analyze</button>
+            </form>
+        </div>
+
+        <nav class="nav-links">
+            <a href="/history">View History</a>
+            <a href="/version">API Version</a>
+            <a href="/health">Health Check</a>
+        </nav>
+
+        <footer>
+            <p>LinkSentry AI — Lexical ML phishing detection. No network requests are made for analyzed URLs.</p>
+        </footer>
+    </div>
+</body>
+</html>

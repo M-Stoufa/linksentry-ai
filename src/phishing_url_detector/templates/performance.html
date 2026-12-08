@@ -1,0 +1,420 @@
+{% set active_page = "performance" %}
+{% extends "base.html" %}
+
+{% block title %}LinkSentry AI — Model Performance{% endblock %}
+{% block page_section %}MODEL EVALUATION{% endblock %}
+{% block page_title %}Model Performance{% endblock %}
+{% block page_subtitle %}Measured performance on held-out data and sanity cases.{% endblock %}
+{% block page_class %}performance-page{% endblock %}
+{% block content %}
+{% if report %}
+        <div class="validation-notice">
+            <strong>Source:</strong> Numeric metrics on this page are read from <code>docs/02-model-v6-summary.json</code>{% if sanity %} and <code>docs/02-sanity-set.json</code>{% endif %}. The page never substitutes hardcoded values.
+        </div>
+
+        <div class="metrics-grid headline-metrics">
+            <div class="metric-card">
+                <div class="metric-header">
+                    <span class="metric-title">Test F1 Score</span>
+                    <span class="metric-badge badge-success">{{ "%.3f"|format(report.test.f1) }}</span>
+                </div>
+                <div class="metric-value">{{ "%.3f"|format(report.test.f1) }}</div>
+                <div class="metric-subtitle">Held-out test ({{ report.test.support.legitimate + report.test.support.phishing }} rows)</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-header">
+                    <span class="metric-title">Test ROC-AUC</span>
+                    <span class="metric-badge badge-success">{{ "%.3f"|format(report.test.roc_auc) }}</span>
+                </div>
+                <div class="metric-value">{{ "%.3f"|format(report.test.roc_auc) }}</div>
+                <div class="metric-subtitle">Held-out test partition</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-header">
+                    <span class="metric-title">Test Precision</span>
+                    <span class="metric-badge badge-success">{{ "%.3f"|format(report.test.precision) }}</span>
+                </div>
+                <div class="metric-value">{{ "%.3f"|format(report.test.precision) }}</div>
+                <div class="metric-subtitle">Phishing class precision</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-header">
+                    <span class="metric-title">Test Recall</span>
+                    <span class="metric-badge badge-success">{{ "%.3f"|format(report.test.recall) }}</span>
+                </div>
+                <div class="metric-value">{{ "%.3f"|format(report.test.recall) }}</div>
+                <div class="metric-subtitle">Phishing class recall</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-header">
+                    <span class="metric-title">Test Brier Score</span>
+                    <span class="metric-badge badge-warning">{{ "%.4f"|format(report.test.brier) }}</span>
+                </div>
+                <div class="metric-value">{{ "%.4f"|format(report.test.brier) }}</div>
+                <div class="metric-subtitle">Lower is better (calibration)</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-header">
+                    <span class="metric-title">Sanity Set (Expanded)</span>
+                    {% if sanity %}
+                    <span class="metric-badge badge-info">{{ "%.1f"|format(sanity.by_origin.expanded.accuracy * 100) }}%</span>
+                    {% endif %}
+                </div>
+                <div class="metric-value">{% if sanity %}{{ "%.1f"|format(sanity.by_origin.expanded.accuracy * 100) }}%{% else %}—{% endif %}</div>
+                <div class="metric-subtitle">
+                    {% if sanity %}
+                    {{ sanity.by_origin.expanded.rows }} URLs, 95% CI {{ "%.1f"|format(sanity.by_origin.expanded.ci_low * 100) }}–{{ "%.1f"|format(sanity.by_origin.expanded.ci_high * 100) }}%
+                    {% else %}
+                    Sanity summary unavailable
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="section-card">
+            <div class="section-header">
+                <span class="section-title">Test vs Validation Comparison</span>
+                <span class="section-badge">v{{ report.version }} ({{ report.trees }} trees)</span>
+            </div>
+            <div class="table-scroll" role="region" aria-label="Validation and test metric comparison" tabindex="0">
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Metric</th>
+                        <th>Validation</th>
+                        <th>Test</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Accuracy</td>
+                        <td class="metric-value-cell">{{ "%.4f"|format(report.validation.accuracy) }}</td>
+                        <td class="metric-value-cell">{{ "%.4f"|format(report.test.accuracy) }}</td>
+                    </tr>
+                    <tr>
+                        <td>F1 Score</td>
+                        <td class="metric-value-cell">{{ "%.4f"|format(report.validation.f1) }}</td>
+                        <td class="metric-value-cell">{{ "%.4f"|format(report.test.f1) }}</td>
+                    </tr>
+                    <tr>
+                        <td>ROC-AUC</td>
+                        <td class="metric-value-cell">{{ "%.4f"|format(report.validation.roc_auc) }}</td>
+                        <td class="metric-value-cell">{{ "%.4f"|format(report.test.roc_auc) }}</td>
+                    </tr>
+                    <tr>
+                        <td>PR-AUC</td>
+                        <td class="metric-value-cell">{{ "%.4f"|format(report.validation.pr_auc) }}</td>
+                        <td class="metric-value-cell">{{ "%.4f"|format(report.test.pr_auc) }}</td>
+                    </tr>
+                    <tr>
+                        <td>Brier Score</td>
+                        <td class="metric-value-cell">{{ "%.4f"|format(report.validation.brier) }}</td>
+                        <td class="metric-value-cell">{{ "%.4f"|format(report.test.brier) }}</td>
+                    </tr>
+                    <tr>
+                        <td>False Positive Rate</td>
+                        <td class="metric-value-cell">{{ "%.4f"|format(report.validation.false_positive_rate) }}</td>
+                        <td class="metric-value-cell">{{ "%.4f"|format(report.test.false_positive_rate) }}</td>
+                    </tr>
+                    <tr>
+                        <td>False Negative Rate</td>
+                        <td class="metric-value-cell">{{ "%.4f"|format(report.validation.false_negative_rate) }}</td>
+                        <td class="metric-value-cell">{{ "%.4f"|format(report.test.false_negative_rate) }}</td>
+                    </tr>
+                    <tr>
+                        <td>Precision (phishing)</td>
+                        <td class="metric-value-cell">{{ "%.4f"|format(report.validation.precision) }}</td>
+                        <td class="metric-value-cell">{{ "%.4f"|format(report.test.precision) }}</td>
+                    </tr>
+                    <tr>
+                        <td>Recall (phishing)</td>
+                        <td class="metric-value-cell">{{ "%.4f"|format(report.validation.recall) }}</td>
+                        <td class="metric-value-cell">{{ "%.4f"|format(report.test.recall) }}</td>
+                    </tr>
+                    <tr>
+                        <td>Threshold</td>
+                        <td class="metric-value-cell">{{ "%.2f"|format(report.validation.threshold) }}</td>
+                        <td class="metric-value-cell">{{ "%.2f"|format(report.test.threshold) }}</td>
+                    </tr>
+                    <tr>
+                        <td>Support (legitimate)</td>
+                        <td class="metric-value-cell">{{ report.validation.support.legitimate }}</td>
+                        <td class="metric-value-cell">{{ report.test.support.legitimate }}</td>
+                    </tr>
+                    <tr>
+                        <td>Support (phishing)</td>
+                        <td class="metric-value-cell">{{ report.validation.support.phishing }}</td>
+                        <td class="metric-value-cell">{{ report.test.support.phishing }}</td>
+                    </tr>
+                </tbody>
+            </table>
+            </div>
+        </div>
+
+        <div class="section-card">
+            <div class="section-header">
+                <span class="section-title">Confusion Matrix (Test)</span>
+                <span class="section-badge">Threshold: {{ "%.2f"|format(report.test.threshold) }}</span>
+            </div>
+            <div class="confusion-matrix">
+                <div class="cm-cell tn">
+                    <div class="cm-label">True Negative</div>
+                    <div class="cm-value">{{ report.test.confusion_matrix[0][0] }}</div>
+                </div>
+                <div class="cm-cell fp">
+                    <div class="cm-label">False Positive</div>
+                    <div class="cm-value">{{ report.test.confusion_matrix[0][1] }}</div>
+                </div>
+                <div class="cm-cell fn">
+                    <div class="cm-label">False Negative</div>
+                    <div class="cm-value">{{ report.test.confusion_matrix[1][0] }}</div>
+                </div>
+                <div class="cm-cell tp">
+                    <div class="cm-label">True Positive</div>
+                    <div class="cm-value">{{ report.test.confusion_matrix[1][1] }}</div>
+                </div>
+            </div>
+            <p class="report-note">
+                Rows = Actual, Columns = Predicted. Labels: 0 = legitimate, 1 = phishing (internal convention).
+            </p>
+        </div>
+
+        <div class="section-card">
+            <div class="section-header">
+                <span class="section-title">Display Band Breakdown (Test)</span>
+            </div>
+            <div class="band-breakdown">
+                <div class="band-card likely_legitimate">
+                    <div class="band-header">
+                        <span class="band-name">Likely Legitimate</span>
+                        <span class="band-range">< {{ "%.2f"|format(report.bands.low) }}</span>
+                    </div>
+                    <div class="band-stats">
+                        <div class="band-stat">
+                            <span class="band-stat-label">Count</span>
+                            <span class="band-stat-value">{{ report.test_bands.likely_legitimate.count }}</span>
+                        </div>
+                        <div class="band-stat">
+                            <span class="band-stat-label">Share</span>
+                            <span class="band-stat-value">{{ "%.1f"|format(report.test_bands.likely_legitimate.share * 100) }}%</span>
+                        </div>
+                        <div class="band-stat">
+                            <span class="band-stat-label">Mean Score</span>
+                            <span class="band-stat-value">{{ "%.4f"|format(report.test_bands.likely_legitimate.mean_score) }}</span>
+                        </div>
+                        <div class="band-stat">
+                            <span class="band-stat-label">Observed Phishing Rate</span>
+                            <span class="band-stat-value">{{ "%.2f"|format(report.test_bands.likely_legitimate.observed_phishing_rate * 100) }}%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="band-card suspicious">
+                    <div class="band-header">
+                        <span class="band-name">Suspicious</span>
+                        <span class="band-range">{{ "%.2f"|format(report.bands.low) }}–{{ "%.2f"|format(report.bands.high) }}</span>
+                    </div>
+                    <div class="band-stats">
+                        <div class="band-stat">
+                            <span class="band-stat-label">Count</span>
+                            <span class="band-stat-value">{{ report.test_bands.suspicious.count }}</span>
+                        </div>
+                        <div class="band-stat">
+                            <span class="band-stat-label">Share</span>
+                            <span class="band-stat-value">{{ "%.3f"|format(report.test_bands.suspicious.share * 100) }}%</span>
+                        </div>
+                        <div class="band-stat">
+                            <span class="band-stat-label">Mean Score</span>
+                            <span class="band-stat-value">{{ "%.4f"|format(report.test_bands.suspicious.mean_score) }}</span>
+                        </div>
+                        <div class="band-stat">
+                            <span class="band-stat-label">Observed Phishing Rate</span>
+                            <span class="band-stat-value">{{ "%.2f"|format(report.test_bands.suspicious.observed_phishing_rate * 100) }}%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="band-card likely_phishing">
+                    <div class="band-header">
+                        <span class="band-name">Likely Phishing</span>
+                        <span class="band-range">≥ {{ "%.2f"|format(report.bands.high) }}</span>
+                    </div>
+                    <div class="band-stats">
+                        <div class="band-stat">
+                            <span class="band-stat-label">Count</span>
+                            <span class="band-stat-value">{{ report.test_bands.likely_phishing.count }}</span>
+                        </div>
+                        <div class="band-stat">
+                            <span class="band-stat-label">Share</span>
+                            <span class="band-stat-value">{{ "%.1f"|format(report.test_bands.likely_phishing.share * 100) }}%</span>
+                        </div>
+                        <div class="band-stat">
+                            <span class="band-stat-label">Mean Score</span>
+                            <span class="band-stat-value">{{ "%.4f"|format(report.test_bands.likely_phishing.mean_score) }}</span>
+                        </div>
+                        <div class="band-stat">
+                            <span class="band-stat-label">Observed Phishing Rate</span>
+                            <span class="band-stat-value">{{ "%.2f"|format(report.test_bands.likely_phishing.observed_phishing_rate * 100) }}%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <p class="report-note">
+                The suspicious band is a narrow transition window around the binary threshold ({{ "%.2f"|format(report.bands.binary) }}), not a third verdict.
+                The observed phishing rate inside the band ({{ "%.1f"|format(report.test_bands.suspicious.observed_phishing_rate * 100) }}%) confirms it sits at the decision boundary.
+            </p>
+        </div>
+
+        <div class="section-card sanity-section">
+            <div class="section-header">
+                <span class="section-title">Independent Sanity Set{% if sanity %} ({{ sanity.rows }} URLs){% endif %}</span>
+                <span class="section-badge">Never used for training/threshold/band selection</span>
+            </div>
+            {% if sanity %}
+                <div class="metrics-grid sanity-metrics">
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <span class="metric-title">Overall Accuracy</span>
+                        <span class="metric-badge badge-info">{{ "%.1f"|format(sanity.accuracy * 100) }}%</span>
+                    </div>
+                    <div class="metric-value">{{ "%.1f"|format(sanity.accuracy * 100) }}%</div>
+                    <div class="metric-subtitle">Wilson 95% CI: {{ "%.1f"|format(sanity.ci_low * 100) }}–{{ "%.1f"|format(sanity.ci_high * 100) }}%</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <span class="metric-title">Expanded Subset</span>
+                        <span class="metric-badge badge-info">{{ "%.1f"|format(sanity.by_origin.expanded.accuracy * 100) }}%</span>
+                    </div>
+                    <div class="metric-value">{{ "%.1f"|format(sanity.by_origin.expanded.accuracy * 100) }}%</div>
+                    <div class="metric-subtitle">{{ sanity.by_origin.expanded.rows }} URLs, 95% CI: {{ "%.1f"|format(sanity.by_origin.expanded.ci_low * 100) }}–{{ "%.1f"|format(sanity.by_origin.expanded.ci_high * 100) }}%</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <span class="metric-title">Original Subset</span>
+                        <span class="metric-badge badge-warning">{{ "%.1f"|format(sanity.by_origin.original.accuracy * 100) }}%</span>
+                    </div>
+                    <div class="metric-value">{{ "%.1f"|format(sanity.by_origin.original.accuracy * 100) }}%</div>
+                    <div class="metric-subtitle">{{ sanity.by_origin.original.rows }} URLs, 95% CI: {{ "%.1f"|format(sanity.by_origin.original.ci_low * 100) }}–{{ "%.1f"|format(sanity.by_origin.original.ci_high * 100) }}%</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <span class="metric-title">Balanced Accuracy</span>
+                        <span class="metric-badge badge-success">{{ "%.1f"|format(sanity.balanced_accuracy * 100) }}%</span>
+                    </div>
+                    <div class="metric-value">{{ "%.1f"|format(sanity.balanced_accuracy * 100) }}%</div>
+                    <div class="metric-subtitle">Mean of class accuracies</div>
+                </div>
+            </div>
+
+            <div class="table-scroll" role="region" aria-label="Independent sanity set results" tabindex="0">
+            <table class="sanity-table">
+                <thead>
+                    <tr>
+                        <th>Category</th>
+                        <th>Rows</th>
+                        <th>Correct</th>
+                        <th>Accuracy</th>
+                        <th>95% CI</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="table-group-row"><td colspan="5">By Actual Class</td></tr>
+                    <tr>
+                        <td>Legitimate</td>
+                        <td>{{ sanity.by_actual.legitimate.rows }}</td>
+                        <td>{{ sanity.by_actual.legitimate.correct }}</td>
+                        <td>{{ "%.1f"|format(sanity.by_actual.legitimate.accuracy * 100) }}%</td>
+                        <td>{{ "%.1f"|format(sanity.by_actual.legitimate.ci_low * 100) }}–{{ "%.1f"|format(sanity.by_actual.legitimate.ci_high * 100) }}%</td>
+                    </tr>
+                    <tr>
+                        <td>Phishing</td>
+                        <td>{{ sanity.by_actual.phishing.rows }}</td>
+                        <td>{{ sanity.by_actual.phishing.correct }}</td>
+                        <td>{{ "%.1f"|format(sanity.by_actual.phishing.accuracy * 100) }}%</td>
+                        <td>{{ "%.1f"|format(sanity.by_actual.phishing.ci_low * 100) }}–{{ "%.1f"|format(sanity.by_actual.phishing.ci_high * 100) }}%</td>
+                    </tr>
+                    <tr class="table-group-row"><td colspan="5">By Origin</td></tr>
+                    <tr>
+                        <td>Original (hand-written)</td>
+                        <td>{{ sanity.by_origin.original.rows }}</td>
+                        <td>{{ sanity.by_origin.original.correct }}</td>
+                        <td>{{ "%.1f"|format(sanity.by_origin.original.accuracy * 100) }}%</td>
+                        <td>{{ "%.1f"|format(sanity.by_origin.original.ci_low * 100) }}–{{ "%.1f"|format(sanity.by_origin.original.ci_high * 100) }}%</td>
+                    </tr>
+                    <tr>
+                        <td>Expanded (prospective)</td>
+                        <td>{{ sanity.by_origin.expanded.rows }}</td>
+                        <td>{{ sanity.by_origin.expanded.correct }}</td>
+                        <td>{{ "%.1f"|format(sanity.by_origin.expanded.accuracy * 100) }}%</td>
+                        <td>{{ "%.1f"|format(sanity.by_origin.expanded.ci_low * 100) }}–{{ "%.1f"|format(sanity.by_origin.expanded.ci_high * 100) }}%</td>
+                    </tr>
+                </tbody>
+            </table>
+            </div>
+
+            <p class="report-note report-note-compact">
+                Constant-legitimate baseline: {{ "%.1f"|format(sanity.constant_legitimate * 100) }}%;
+                constant-phishing baseline: {{ "%.1f"|format(sanity.constant_phishing * 100) }}%.
+                Categories are deliberately unbalanced because they describe hand-written scenarios,
+                not the dataset's class prior. Overall accuracy is not an estimate of real-world base-rate performance.
+            </p>
+            {% else %}
+            <div class="empty-state">
+                <h2>Sanity summary unavailable</h2>
+                <p>{{ report_error or "docs/02-sanity-set.json could not be loaded." }}</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="section-card">
+            <div class="section-header">
+                <span class="section-title">Artifact Details</span>
+            </div>
+            <div class="status-grid">
+                <div class="status-item">
+                    <span class="status-label">Artifact Path</span>
+                    <span class="status-value">{{ report.artifact }}</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">Size</span>
+                    <span class="status-value">{{ "{:,}".format(report.artifact_bytes) }} bytes ({{ "%.2f"|format(report.artifact_mib) }} MiB)</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">Trees</span>
+                    <span class="status-value">{{ report.trees }}</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">Model Version</span>
+                    <span class="status-value">{{ report.version }}</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">Binary Threshold</span>
+                    <span class="status-value">{{ "%.2f"|format(report.bands.binary) }}</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">Display Bands (low / high)</span>
+                    <span class="status-value">{{ "%.2f"|format(report.bands.low) }} / {{ "%.2f"|format(report.bands.high) }}</span>
+                </div>
+            </div>
+        </div>
+
+        {% else %}
+        <div class="section-card">
+            <div class="empty-state">
+                <h2>Saved performance report unavailable</h2>
+                <p>{{ report_error or "The saved evaluation report could not be loaded." }}</p>
+                <p>This page deliberately shows no metric values rather than stale or hardcoded numbers. Restore <code>docs/02-model-v6-summary.json</code> and reload.</p>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="actions">
+            <a href="/dashboard" class="btn btn-secondary">Back to Dashboard</a>
+            <a href="/about" class="btn btn-primary">Read Methodology</a>
+        </div>
+{% endblock %}

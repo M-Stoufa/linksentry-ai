@@ -1,0 +1,104 @@
+{
+  "artifact": "models/model_v6.joblib",
+  "artifact_bytes": 31715629,
+  "artifact_mib": 30.25,
+  "bands": {
+    "binary": 0.58,
+    "high": 0.59,
+    "low": 0.57,
+    "method": "fallback_around_binary"
+  },
+  "default_artifact": "models/model.joblib",
+  "max_abs_prediction_difference": 1.3877787807814457e-17,
+  "sample_predictions_identical": true,
+  "source_artifact_bytes": 677797370,
+  "test": {
+    "accuracy": 0.941202,
+    "brier": 0.046709,
+    "confusion_matrix": [
+      [
+        54659,
+        1709
+      ],
+      [
+        2861,
+        18495
+      ]
+    ],
+    "f1": 0.890038,
+    "false_negative_rate": 0.133967,
+    "false_positive_rate": 0.030319,
+    "pr_auc": 0.950241,
+    "precision": 0.915413,
+    "predicted_counts": {
+      "legitimate": 57520,
+      "phishing": 20204
+    },
+    "recall": 0.866033,
+    "roc_auc": 0.971287,
+    "support": {
+      "legitimate": 56368,
+      "phishing": 21356
+    },
+    "threshold": 0.58
+  },
+  "test_bands": {
+    "likely_legitimate": {
+      "count": 57493,
+      "mean_score": 0.057629,
+      "observed_phishing_rate": 0.049641,
+      "share": 0.739707
+    },
+    "likely_phishing": {
+      "count": 20027,
+      "mean_score": 0.94254,
+      "observed_phishing_rate": 0.919309,
+      "share": 0.257668
+    },
+    "suspicious": {
+      "count": 204,
+      "mean_score": 0.580347,
+      "observed_phishing_rate": 0.446078,
+      "share": 0.002625
+    }
+  },
+  "threshold": 0.58,
+  "trees": 50,
+  "validation": {
+    "accuracy": 0.943045,
+    "brier": 0.045341,
+    "confusion_matrix": [
+      [
+        54674,
+        1697
+      ],
+      [
+        2730,
+        18627
+      ]
+    ],
+    "f1": 0.893789,
+    "false_negative_rate": 0.127827,
+    "false_positive_rate": 0.030104,
+    "pr_auc": 0.953312,
+    "precision": 0.916503,
+    "predicted_counts": {
+      "legitimate": 57404,
+      "phishing": 20324
+    },
+    "recall": 0.872173,
+    "roc_auc": 0.974311,
+    "support": {
+      "legitimate": 56371,
+      "phishing": 21357
+    },
+    "threshold": 0.58
+  },
+  "validation_bands": {
+    "binary": 0.58,
+    "high": 0.59,
+    "low": 0.57,
+    "method": "fallback_around_binary"
+  },
+  "version": "6.0.0"
+}
