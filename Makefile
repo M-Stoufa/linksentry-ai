@@ -1,7 +1,7 @@
 PYTHON ?= .venv/bin/python
-DATASET ?= data/raw/PhiUSIIL_Phishing_URL_Dataset.csv
+DATASET ?= data/raw/your-dataset.csv  # replace with your licensed CSV
 
-.PHONY: install lint format typecheck test security train evaluate serve docker-build docker-up
+.PHONY: install lint format typecheck test security train evaluate serve
 install:
 	$(PYTHON) -m pip install --require-hashes --no-deps --no-build-isolation -r build-requirements.txt
 	$(PYTHON) -m pip install --require-hashes --no-deps -r requirements.lock
@@ -25,7 +25,3 @@ evaluate:
 	phishing-url-detector evaluate
 serve:
 	$(PYTHON) -m uvicorn --factory phishing_url_detector.api:create_app --host 127.0.0.1 --port 8000
-docker-build:
-	docker compose build
-docker-up:
-	docker compose up
