@@ -34,10 +34,10 @@ classifiers = [
   "Topic :: Security",
   "Topic :: Scientific/Engineering :: Artificial Intelligence"
 ]
-urls = {
-  "Repository" = "https://github.com/M-Stoufa/linksentry-ai",
-  "Issues" = "https://github.com/M-Stoufa/linksentry-ai/issues"
-}
+[project.urls]
+Repository = "https://github.com/M-Stoufa/linksentry-ai"
+Issues = "https://github.com/M-Stoufa/linksentry-ai/issues"
+
 dependencies = [
   "fastapi>=0.115,<1",
   "uvicorn>=0.34,<1",
