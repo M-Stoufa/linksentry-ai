@@ -10,11 +10,11 @@ readme = "README.md"
 requires-python = ">=3.13"
 license = {text = "MIT"}
 authors = [
-  {name = "Arjunren", email = "https://github.com/Arjunren"},
-  {name = "M-Stoufa", email = "https://github.com/M-Stoufa"}
+  {name = "Arjunren"},
+  {name = "M-Stoufa"}
 ]
 maintainers = [
-  {name = "M-Stoufa", email = "https://github.com/M-Stoufa"}
+  {name = "M-Stoufa"}
 ]
 keywords = [
   "phishing",
@@ -34,10 +34,6 @@ classifiers = [
   "Topic :: Security",
   "Topic :: Scientific/Engineering :: Artificial Intelligence"
 ]
-[project.urls]
-Repository = "https://github.com/M-Stoufa/linksentry-ai"
-Issues = "https://github.com/M-Stoufa/linksentry-ai/issues"
-
 dependencies = [
   "fastapi>=0.115,<1",
   "uvicorn>=0.34,<1",
@@ -50,8 +46,12 @@ dependencies = [
   "jinja2>=3.1,<4",
   "aiosqlite>=0.21,<1",
   "python-multipart>=0.0.6,<1",
-  "google-genai>=3,<4",
+  "google-genai>=3,<4"
 ]
+
+[project.urls]
+Repository = "https://github.com/M-Stoufa/linksentry-ai"
+Issues = "https://github.com/M-Stoufa/linksentry-ai/issues"
 
 [project.optional-dependencies]
 dev = ["pytest>=8,<10", "httpx>=0.28,<1", "ruff>=0.11,<1", "mypy>=1.15,<2", "bandit>=1.8,<2", "pip-audit>=2.8,<3", "pre-commit>=4,<5", "pandas-stubs>=2.2,<4", "types-setuptools>=75,<81"]
