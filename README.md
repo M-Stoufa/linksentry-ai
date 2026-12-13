@@ -1,6 +1,11 @@
 # LinkSentry AI
 
 [![CI](https://github.com/M-Stoufa/linksentry-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/M-Stoufa/linksentry-ai/actions/workflows/ci.yml)
+![Python 3.13](https://img.shields.io/badge/Python-3.13-3776AB?style=flat-square&logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?style=flat-square&logo=scikitlearn&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-07405E?style=flat-square&logo=sqlite&logoColor=white)
+![License: MIT](https://img.shields.io/badge/License-MIT-2f6f4e?style=flat-square)
 
 **A local-first phishing URL detector with a machine-learning classifier, a web dashboard, SQLite history, and LLM-assisted explanations.**
 
@@ -199,6 +204,30 @@ docs/                        UI screenshots and measurement JSON
 
 Internal planning notes, architecture decision records, and the operations runbook
 are kept outside this public repository.
+
+## What I learned
+
+- **Separating decision from explanation.** The classifier makes the call and the LLM
+  only phrases it. Keeping that boundary strict made the system easier to test, audit
+  and defend — and kept a generative model out of the security decision.
+- **Privacy is an architecture choice, not a setting.** Never fetching the URL, and
+  storing every query value as `REDACTED`, shaped the feature set, the database schema
+  and the LLM contract from the first commit.
+- **Caveats belong in the product.** Score bands, the methodology page and the
+  performance page carry their own limitations, so a result reads as evidence rather
+  than a guarantee.
+- **Reproducibility is infrastructure.** Hash-pinned lockfiles and a CI suite that
+  mirrors the local commands kept a fast-moving ML project installable months later.
+
+## Ideas for improvement
+
+- Calibrate the scores (Platt or isotonic) and publish calibration curves with
+  confidence intervals, not just a single threshold.
+- Add per-feature attributions (SHAP) next to the LLM explanation, so the numeric
+  reasoning is visible without asking a model to narrate it.
+- Offer optional DNS/TLS metadata behind an explicit opt-in — still without fetching
+  the page body.
+- Ship a container image with a small licensed demo dataset for a one-command review.
 
 ## Limitations and responsible use
 
